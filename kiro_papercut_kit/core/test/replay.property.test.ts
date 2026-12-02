@@ -57,8 +57,6 @@ const intVertices = (d: Design): number[][][][] =>
   d.map((p) => [p.outer, ...p.holes].map((ring) => ring.map((v) => [toInt(v.x), toInt(v.y)])));
 
 describe('Replayer properties', () => {
-  // Feature: paper-cut-kit, Property 4: Replay is deterministic
-  // **Validates: Requirements 7.2, 24.3**
   it('Feature: paper-cut-kit, Property 4: replaying the same log twice yields identical Integer_Coordinates', () => {
     fc.assert(
       fc.property(logArb, (log) => {

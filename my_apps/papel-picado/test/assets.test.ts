@@ -1,8 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadAssets, MANIFEST, type AssetEntry, type AssetLoaderFn } from '../src/assets';
 
-// Validates: Requirements 20.4, 24.7
-
 describe('papel-picado asset fallback', () => {
   afterEach(() => vi.restoreAllMocks());
 

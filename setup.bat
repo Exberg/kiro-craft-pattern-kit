@@ -1,11 +1,8 @@
 @echo off
 setlocal EnableExtensions
-rem Kiro Paper Cut Kit setup (Windows). Mirrors setup.sh step for step.
-rem Safe to re-run: pnpm install converges and the smoke test has no side effects.
 
 cd /d "%~dp0"
 
-rem Step 1: check Node.js >= 20
 where node >nul 2>&1
 if errorlevel 1 goto :node_bad
 set "NODE_MAJOR="
@@ -21,7 +18,6 @@ echo Install it from https://nodejs.org 1>&2
 exit /b 1
 :node_ok
 
-rem Step 2: check pnpm >= 9
 where pnpm >nul 2>&1
 if errorlevel 1 goto :pnpm_bad
 set "PNPM_MAJOR="
@@ -36,7 +32,6 @@ echo Install it from https://pnpm.io/installation 1>&2
 exit /b 1
 :pnpm_ok
 
-rem Step 3: install
 echo Running pnpm install...
 call pnpm install
 if errorlevel 1 (
@@ -44,7 +39,6 @@ if errorlevel 1 (
   exit /b 1
 )
 
-rem Step 4: smoke test
 echo Running pnpm smoke...
 call pnpm smoke
 if errorlevel 1 (
@@ -52,7 +46,6 @@ if errorlevel 1 (
   exit /b 1
 )
 
-rem Step 5: next steps
 echo.
 echo Setup complete. Run a Demo_App with:
 for /d %%D in (my_apps\*) do echo   pnpm --filter %%~nxD dev

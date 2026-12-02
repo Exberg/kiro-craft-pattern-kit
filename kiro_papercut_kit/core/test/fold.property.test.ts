@@ -79,9 +79,7 @@ const cutArb: fc.Arbitrary<Design> = fc
   ]);
 
 describe('fold symmetry properties', () => {
-  // Feature: paper-cut-kit, Property 13: Unfolding reproduces the per-layer cut union
   it('Feature: paper-cut-kit, Property 13: unfolded cut set equals the union of per-layer inverse-mapped cuts', () => {
-    // **Validates: Requirements 8.6, 24.4**
     fc.assert(
       fc.property(fc.array(foldLineArb, { minLength: 1, maxLength: 4 }), cutArb, (lines, cut) => {
         const ops: Operation[] = lines.map((line) => ({ type: 'fold', line }));

@@ -1,8 +1,5 @@
 import type { Result } from './types.js';
 
-/**
- * Material limits used by the Bridge_Builder and Validator.
- */
 export interface MaterialPreset {
   name: string;
   minFeatureWidthMm: number;

@@ -1,4 +1,3 @@
-// Public barrel for @paper-cut-kit/core.
 export * from './types.js';
 export * from './coords.js';
 export * from './engine.js';

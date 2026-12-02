@@ -67,7 +67,6 @@ function sheetDesign(sheet: SheetBox): Design {
   ];
 }
 
-/** Warning naming the Island count when the design has more than one piece (Req 12.6). */
 function pieceWarning(design: Design): string | undefined {
   const { main, islands } = detectIslands(design);
   if (main.outer.length === 0 || islands.length === 0) return undefined;

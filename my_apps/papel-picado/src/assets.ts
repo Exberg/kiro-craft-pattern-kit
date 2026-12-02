@@ -1,5 +1,3 @@
-// Asset_Manifest and Asset_Loader for Papel_Picado_Studio (app layer, not core). Req 2.7, 20.1-20.6.
-
 export type AssetKind = 'image' | 'sound';
 export type AssetValue = HTMLImageElement | AudioBuffer;
 

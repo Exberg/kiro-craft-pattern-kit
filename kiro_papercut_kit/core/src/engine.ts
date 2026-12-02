@@ -1,6 +1,5 @@
 import type { Design, Polygon, Pt, Result, Ring } from './types.js';
 
-/** One node of the polygon nesting tree. */
 export interface PolyNode {
   ring: Ring;
   isHole: boolean;

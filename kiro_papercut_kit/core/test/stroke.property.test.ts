@@ -20,8 +20,6 @@ const presetArb: fc.Arbitrary<MaterialPreset> = fc
 const pressuresArb = fc.array(fc.double({ min: 0, max: 1, noNaN: true }), { maxLength: 50 });
 
 describe('Stroke_Processor properties', () => {
-  // Feature: paper-cut-kit, Property 10: Pressure maps into the allowed blade-width range
-  // **Validates: Requirements 13.5**
   it('Feature: paper-cut-kit, Property 10: Pressure maps into the allowed blade-width range', () => {
     fc.assert(
       fc.property(pressuresArb, presetArb, (pressures, preset) => {

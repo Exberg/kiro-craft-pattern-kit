@@ -1,5 +1,3 @@
-// Smoke_Test: cut a ring that leaves a floating center, bridge it, validate with `paper`.
-// Prints `pieces: <n>` and exits 1 unless the piece count is 1 and the report passes.
 import {
   addBridges,
   applyGouge,

@@ -43,7 +43,6 @@ export function describeFinding(f: Finding): string {
       : '';
   return `${FINDING_LABELS[f.kind]} ${at}${measured}`;
 }
-/** Validation_Report summary lines for the panel: piece count, verdict, and each finding. */
 export function summarizeReport(report: ValidationReport, bridgeCount = 0): string[] {
   const lines = [
     `Pieces: ${report.pieceCount}`,
@@ -54,7 +53,6 @@ export function summarizeReport(report: ValidationReport, bridgeCount = 0): stri
   for (const f of report.findings) lines.push(`- ${describeFinding(f)}`);
   return lines;
 }
-/** Bridge, validate, and render the Cutting_SVG for the unfolded `design`. */
 export function runExport(design: Design, sheet: SheetBox, preset: MaterialPreset): ExportResult {
   const bridged = addBridges(design, sheet, preset);
   if (!bridged.ok) {
@@ -84,7 +82,6 @@ export function runExport(design: Design, sheet: SheetBox, preset: MaterialPrese
 export function oplogFileName(log: OperationLog, base = 'papel-picado'): string {
   return `${base}-${log.presetName}.oplog.json`;
 }
-/** Operation_Log JSON text for the `.oplog.json` download. */
 export function oplogJson(log: OperationLog): string {
   return serialize(log);
 }

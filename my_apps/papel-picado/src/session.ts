@@ -249,8 +249,6 @@ export function createSession(opts: SessionOptions): PapelSession {
     return op ? [op] : [];
   };
 
-  // ---- frame loop (stroke preview and animation share one scheduler) ----
-
   const schedule = () => {
     if (frameHandle === null) frameHandle = opts.requestFrame(tick);
   };
@@ -343,8 +341,6 @@ export function createSession(opts: SessionOptions): PapelSession {
     changed();
     schedule();
   };
-
-  // ---- public session ----
 
   const session: PapelSession = {
     setTool(next) {

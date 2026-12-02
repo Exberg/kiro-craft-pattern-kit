@@ -1,4 +1,3 @@
-// Pure MCP tool handlers. All geometry is delegated to @paper-cut-kit/core (Req 21.4).
 import {
   addBridges,
   detectIslands,

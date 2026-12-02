@@ -19,7 +19,6 @@ function ringArea(r: Ring): number {
   return Math.abs(a) / 2;
 }
 
-/** Net material area of a solid: outer area minus the area of its holes. */
 function solidArea(p: Polygon): number {
   return ringArea(p.outer) - p.holes.reduce((s, h) => s + ringArea(h), 0);
 }

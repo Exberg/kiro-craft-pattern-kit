@@ -1,4 +1,3 @@
-/** Vanilla-DOM toolbar, swatch picker, snap selector, and export panel for Papel_Picado_Studio. */
 import type { PapelSession, Tool } from './session';
 import { SNAP_ANGLES_DEG } from './view';
 import { oplogFileName, oplogJson, runExport } from './export-pipeline';

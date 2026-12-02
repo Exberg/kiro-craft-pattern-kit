@@ -70,8 +70,6 @@ function build(specs: Spec[]): { design: Design; expected: number[] } {
 }
 
 describe('Island_Detector properties', () => {
-  // Feature: paper-cut-kit, Property 6: Main piece is the largest solid
-  // **Validates: Requirements 9.1, 9.2**
   it('Feature: paper-cut-kit, Property 6: main piece is the largest solid', () => {
     fc.assert(
       fc.property(fc.array(specArb, { minLength: 1, maxLength: 8 }), (specs) => {

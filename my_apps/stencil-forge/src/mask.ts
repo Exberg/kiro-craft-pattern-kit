@@ -1,13 +1,10 @@
 import { PRESETS, toPreview } from '@paper-cut-kit/core';
 import type { Design, GhostBridge, Polygon, Ring, SheetBox } from '@paper-cut-kit/core';
 
-/** Sheet size of the pumpkin preset (300 x 250 mm). */
 export const PUMPKIN_SHEET: SheetBox = { ...PRESETS.pumpkin.maxSheetMm };
 
-/** Mask_Texture resolution in pixels per sheet mm. */
 export const MASK_PX_PER_MM = 3;
 
-/** A fresh full-sheet Design with no cuts: one solid rectangle covering the sheet. */
 export function fullSheetDesign(sheet: SheetBox): Design {
   return [
     {

@@ -50,8 +50,6 @@ function build(specs: IslandSpec[]): Design {
 }
 
 describe('Bridge insertion properties', () => {
-  // Feature: paper-cut-kit, Property 7: Bridge insertion reconnects with valid widths
-  // **Validates: Requirements 10.2, 10.3, 24.2**
   it('Feature: paper-cut-kit, Property 7: bridge insertion reconnects with valid widths', () => {
     fc.assert(
       fc.property(fc.array(islandArb, { minLength: 1, maxLength: 8 }), presetArb, (specs, preset) => {

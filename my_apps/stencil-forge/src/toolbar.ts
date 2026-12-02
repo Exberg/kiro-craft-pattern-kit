@@ -1,4 +1,3 @@
-/** Vanilla-DOM toolbar, view settings, and export panel for Stencil_Forge (Req 16.3, 16.6, 17.6, 22.8). */
 import type { CutSession } from './session';
 import type { Tool } from './input';
 import { oplogFileName, oplogJson, runExport } from './export-pipeline';

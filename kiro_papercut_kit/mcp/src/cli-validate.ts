@@ -1,4 +1,3 @@
-// Validate_Command: validates every Saved_Design in an app's designs/ folder (Req 22.3, 22.5-22.7).
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, isAbsolute, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";

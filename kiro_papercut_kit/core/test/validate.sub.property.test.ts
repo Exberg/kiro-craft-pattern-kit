@@ -25,7 +25,6 @@ const lenArb = fc.double({ min: 10, max: 100, noNaN: true });
 const posArb = fc.double({ min: 5, max: 90, noNaN: true });
 
 describe('Feature: paper-cut-kit, Property 8: Sub-threshold features and bridges are reported', () => {
-  /** **Validates: Requirements 11.3** */
   it('reports a thin-feature finding with measured width for every strip below Min_Feature_Width', () => {
     fc.assert(
       fc.property(
@@ -46,7 +45,6 @@ describe('Feature: paper-cut-kit, Property 8: Sub-threshold features and bridges
     );
   });
 
-  /** **Validates: Requirements 11.3** */
   it('reports no thin-feature finding for strips at or above Min_Feature_Width', () => {
     fc.assert(
       fc.property(
@@ -63,7 +61,6 @@ describe('Feature: paper-cut-kit, Property 8: Sub-threshold features and bridges
     );
   });
 
-  /** **Validates: Requirements 11.4** */
   it('reports exactly the bridges narrower than Min_Bridge_Width, with measured width', () => {
     const bridgeArb = fc
       .tuple(

@@ -1,4 +1,3 @@
-// MCP_Server: check_cuttable, add_bridges, validate over stdio.
 // Never write to stdout except through the transport; stdout carries the protocol.
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";

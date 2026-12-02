@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Paper Cut Kit setup: check tools, install dependencies, run the Smoke_Test.
-# Safe to re-run: every step converges to the same state.
 set -euo pipefail
 
 cd "$(dirname "$0")"

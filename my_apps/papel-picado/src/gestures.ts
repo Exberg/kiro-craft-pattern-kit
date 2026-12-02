@@ -1,6 +1,5 @@
 import { snapAngle } from './view';
 
-/** Radians of View_Rotation per wheel delta pixel for Shift+scroll. */
 export const WHEEL_RAD_PER_PX = 0.005;
 
 /** Wrap an angle difference into (-π, π] so twists across the ±π seam stay small. */
@@ -17,12 +16,10 @@ interface P {
   y: number;
 }
 
-/** Angle (radians) of the line from pointer a to pointer b. */
 export function pairAngle(a: P, b: P): number {
   return Math.atan2(b.y - a.y, b.x - a.x);
 }
 
-/** Change in two-finger angle between two frames (Req 18.2). */
 export function twistDelta(prevA: P, prevB: P, curA: P, curB: P): number {
   return wrapAngle(pairAngle(curA, curB) - pairAngle(prevA, prevB));
 }

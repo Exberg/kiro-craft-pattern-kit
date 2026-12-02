@@ -1,5 +1,3 @@
-// Asset_Manifest and Asset_Loader (Req 20). App layer only; the Core_Library has no asset code (Req 2.7).
-
 export interface AssetEntry {
   /** File name looked for in the Asset_Folder (my_apps/stencil-forge/assets/). */
   name: string;

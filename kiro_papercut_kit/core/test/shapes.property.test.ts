@@ -98,8 +98,6 @@ const arcCase: fc.Arbitrary<Case> = fc
   });
 
 describe('Shape_Parser properties', () => {
-  // Feature: paper-cut-kit, Property 1: SVG flattening stays within tolerance
-  // **Validates: Requirements 5.1**
   it('Feature: paper-cut-kit, Property 1: SVG flattening stays within tolerance', () => {
     fc.assert(
       fc.property(fc.oneof(cubicCase, quadCase, arcCase), ({ d, curve }) => {

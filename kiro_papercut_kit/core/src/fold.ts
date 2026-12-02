@@ -53,7 +53,6 @@ export function applyMat(m: Mat3, p: Pt): Pt {
   return { x: m[0] * p.x + m[1] * p.y + m[2], y: m[3] * p.x + m[4] * p.y + m[5] };
 }
 
-/** Reflection across the line through `line.a` and `line.b`. */
 export function reflectAcross(line: FoldLine): Mat3 {
   const dx = line.b.x - line.a.x;
   const dy = line.b.y - line.a.y;

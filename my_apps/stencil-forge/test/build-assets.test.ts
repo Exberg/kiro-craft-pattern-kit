@@ -7,7 +7,6 @@ import { build } from 'vite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { MANIFEST } from '../src/assets';
 
-// Requirements 20.5, 20.6: every manifest asset is shipped in the production build.
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
 describe('build output assets', () => {

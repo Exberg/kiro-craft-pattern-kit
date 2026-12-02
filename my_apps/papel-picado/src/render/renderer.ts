@@ -104,7 +104,6 @@ export function createRenderer(canvas: HTMLCanvasElement): PapelRenderer | null 
       twgl.setBuffersAndAttributes(gl, programInfo, quad);
       twgl.setUniforms(programInfo, {
         uResolution: [w, h],
-        // Row-major Mat3 -> column-major mat3 uniform.
         uInvView: [inv[0], inv[3], 0, inv[1], inv[4], 0, inv[2], inv[5], 1],
         uStack: stackTex,
         uOverlay: overlayTex,

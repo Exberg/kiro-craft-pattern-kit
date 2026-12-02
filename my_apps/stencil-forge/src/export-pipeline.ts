@@ -44,7 +44,6 @@ export function describeFinding(f: Finding): string {
       : '';
   return `${FINDING_LABELS[f.kind]} ${at}${measured}`;
 }
-/** Validation_Report summary lines for the panel: piece count, verdict, and each finding. */
 export function summarizeReport(report: ValidationReport, bridgeCount = 0): string[] {
   const lines = [
     `Pieces: ${report.pieceCount}`,
@@ -55,7 +54,6 @@ export function summarizeReport(report: ValidationReport, bridgeCount = 0): stri
   for (const f of report.findings) lines.push(`- ${describeFinding(f)}`);
   return lines;
 }
-/** Bridge, validate, and render the Printable_Stencil for `design` (Req 17.6). */
 export async function runExport(
   design: Design,
   sheet: SheetBox,
@@ -91,7 +89,6 @@ export async function runExport(
 export function oplogFileName(log: OperationLog, base = 'stencil-forge'): string {
   return `${base}-${log.presetName}.oplog.json`;
 }
-/** Operation_Log JSON text for the `.oplog.json` download. */
 export function oplogJson(log: OperationLog): string {
   return serialize(log);
 }

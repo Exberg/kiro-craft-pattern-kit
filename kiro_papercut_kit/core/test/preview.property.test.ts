@@ -36,7 +36,6 @@ const cutArb = fc.oneof(gougeArb, bladeArb, loopArb);
 
 describe('Feature: paper-cut-kit, Property 11: Preview matches commit and leaves the log untouched', () => {
   it('provisional design equals the committed replay and the log is unchanged', () => {
-    /** **Validates: Requirements 14.1** */
     fc.assert(
       fc.property(fc.array(cutArb, { maxLength: 2 }), cutArb, (prior, candidate) => {
         const history = new History(sheet, preset.name);

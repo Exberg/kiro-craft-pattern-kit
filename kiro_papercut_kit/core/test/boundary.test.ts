@@ -3,8 +3,6 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Requirements 2.1, 2.2, 2.7: the core is pure geometry, with no DOM, browser, or asset loading.
-
 const root = fileURLToPath(new URL('..', import.meta.url));
 const srcDir = join(root, 'src');
 

@@ -67,7 +67,6 @@ const designArb = sheetArb.chain((sheet) => {
 
 describe('Feature: paper-cut-kit, Property 12: Cutting SVG export round-trips', () => {
   it('toCuttingSvg then parseCuttingSvg stays within 0.05 mm of the original', () => {
-    // **Validates: Requirements 12.5**
     fc.assert(
       fc.property(designArb, ({ sheet, design }) => {
         const parsed = parseCuttingSvg(toCuttingSvg(design, sheet).svg);

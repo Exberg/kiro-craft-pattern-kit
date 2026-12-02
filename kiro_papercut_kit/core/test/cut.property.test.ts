@@ -73,8 +73,6 @@ const bladeCase = sheetArb.chain((sheet) =>
 const oversized = (sheet: SheetBox): Design => [rect(-MARGIN, -MARGIN, sheet.w + MARGIN, sheet.h + MARGIN)];
 
 describe('Cutter properties', () => {
-  // Feature: paper-cut-kit, Property 3: Cuts never remove material outside the sheet
-  // **Validates: Requirements 6.4**
   it('Feature: paper-cut-kit, Property 3: gouge never removes material outside the sheet', () => {
     fc.assert(
       fc.property(gougeCase, ({ sheet, lasso }) => {
@@ -90,8 +88,6 @@ describe('Cutter properties', () => {
     );
   });
 
-  // Feature: paper-cut-kit, Property 3: Cuts never remove material outside the sheet
-  // **Validates: Requirements 6.4**
   it('Feature: paper-cut-kit, Property 3: blade never removes material outside the sheet', () => {
     fc.assert(
       fc.property(bladeCase, ({ sheet, path, halfWidth }) => {

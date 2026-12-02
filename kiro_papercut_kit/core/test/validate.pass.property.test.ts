@@ -51,8 +51,6 @@ const sheetArb = fc.record({
 });
 
 describe('Validator passing-condition property', () => {
-  // Feature: paper-cut-kit, Property 9: A report passes exactly when the Design is clean
-  // **Validates: Requirements 11.6**
   it('Feature: paper-cut-kit, Property 9: report passes exactly when pieceCount is 1 and there are no findings', () => {
     let passed = 0;
     let failed = 0;

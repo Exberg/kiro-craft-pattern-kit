@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// Requirement 1.6: with the Demo_Apps deleted, the Engine must still install, build, and pass tests.
 // Works on a temp copy of the repository. The real my_apps/ is never touched.
 import { cpSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

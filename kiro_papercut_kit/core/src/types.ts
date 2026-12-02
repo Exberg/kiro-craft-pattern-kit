@@ -4,10 +4,8 @@ export type Pt = { x: number; y: number };
 /** Closed ring; the first vertex is not repeated at the end. */
 export type Ring = Pt[];
 
-/** A solid region with holes, in sheet mm. */
 export type Polygon = { outer: Ring; holes: Ring[] };
 
-/** A set of solid regions with holes, in sheet mm. */
 export type Design = Polygon[];
 
 /** Sheet dimensions in mm, origin at (0,0). */

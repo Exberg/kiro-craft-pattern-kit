@@ -4,7 +4,6 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 
-// Requirements 3.2, 3.3: setup.sh rejects Node.js older than 20 with an actionable message.
 const repoRoot = resolve(__dirname, '../../..');
 const stubDir = mkdtempSync(join(tmpdir(), 'stub-node-'));
 

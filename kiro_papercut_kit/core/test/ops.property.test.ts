@@ -39,8 +39,6 @@ const logArb: fc.Arbitrary<OperationLog> = fc.record({
 });
 
 describe('Operation_Log JSON properties', () => {
-  // Feature: paper-cut-kit, Property 5: JSON serialization round-trips
-  // **Validates: Requirements 7.5, 24.3**
   it('Feature: paper-cut-kit, Property 5: parse(serialize(log)) equals log and replays to an identical Design', () => {
     fc.assert(
       fc.property(logArb, (log) => {
