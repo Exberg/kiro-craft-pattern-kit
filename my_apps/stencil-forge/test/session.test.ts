@@ -1,23 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { createSession, LASSO_NOT_CLOSED_MESSAGE, type MaskLayers } from '../src/session';
+import type { Polygon } from '@paper-cut-kit/core';
+import { createSession, LASSO_NOT_CLOSED_MESSAGE } from '../src/session';
 import type { StrokeInfo, StrokeSample } from '../src/input';
 
 function setup() {
   const frames: Array<() => void> = [];
-  const masks: Array<{ layers: MaskLayers }> = [];
+  const masks: number[] = [];
   const messages: Array<string | null> = [];
+  const fallouts: Polygon[][] = [];
   const session = createSession({
     requestFrame: (cb) => frames.push(cb),
     cancelFrame: () => {},
-    onMask: (_d, layers) => masks.push({ layers }),
+    onMask: (d) => masks.push(d.length),
     getMmPerPx: () => 1,
     onMessage: (m) => messages.push(m),
+    onFallout: (p) => fallouts.push(p),
   });
   const runFrame = () => frames.splice(0).forEach((f) => f());
-  return { session, masks, messages, runFrame };
+  return { session, masks, messages, fallouts, runFrame };
 }
 
-function stroke(tool: 'gouge' | 'blade', pts: Array<[number, number]>): StrokeInfo {
+function stroke(tool: 'gouge' | 'blade' | 'scrape', pts: Array<[number, number]>): StrokeInfo {
   const samples: StrokeSample[] = pts.map(([x, y], i) => ({
     sheet: { x, y },
     screen: { x, y },
@@ -86,7 +89,7 @@ describe('cut session', () => {
     session.handlers.onStrokeStart(s);
     session.handlers.onStrokeEnd(s);
     expect(session.getLog().ops.length).toBeGreaterThan(0);
-    expect(session.getLog().ops.every((o) => o.type === 'gouge' || o.type === 'bridge')).toBe(true);
+    expect(session.getLog().ops.every((o) => o.type === 'gouge')).toBe(true);
     expect(session.getMessage()).toBeNull();
     // One undo removes the whole group.
     expect(session.undo()).toBe(true);
@@ -121,20 +124,54 @@ describe('cut session', () => {
     expect(session.canRedo()).toBe(false);
   });
 
-  it('undo removes a cut and its auto-added bridges together', () => {
-    const { session } = setup();
-    // A closed blade ring isolates a disc island, so bridges are added with the cut.
+  it('a closed knife loop drops the middle and reports it, with no extra ops', () => {
+    const { session, fallouts } = setup();
     const s = stroke('blade', circle(150, 125, 40, true));
     session.handlers.onStrokeStart(s);
     session.handlers.onStrokeEnd(s);
-    const ops = session.getLog().ops;
-    expect(ops.some((o) => o.type === 'blade')).toBe(true);
-    expect(ops.some((o) => o.type === 'bridge')).toBe(true);
+    expect(session.getLog().ops.map((o) => o.type)).toEqual(['blade']);
+    expect(fallouts).toHaveLength(1);
+    expect(fallouts[0]).toHaveLength(1);
+    // Only the sheet with one hole is left.
+    expect(session.getDesign()).toHaveLength(1);
     expect(session.undo()).toBe(true);
     expect(session.getLog().ops.length).toBe(0);
+  });
+
+  it('a closed scrape loop keeps everything and records the scraped surface', () => {
+    const { session, fallouts } = setup();
+    const s = stroke('scrape', circle(150, 125, 40, true));
+    session.handlers.onStrokeStart(s);
+    session.handlers.onStrokeEnd(s);
+    const op = session.getLog().ops[0]!;
+    expect(op.type).toBe('etch');
+    expect(op.type === 'etch' && op.halfWidths.every((h) => h === session.getPreset().defaultEtchWidthMm / 2)).toBe(true);
+    expect(fallouts).toHaveLength(0);
+    expect(session.getDesign()[0]!.holes).toHaveLength(0);
+    expect(session.getEtched().length).toBeGreaterThan(0);
+  });
+
+  it('cut text drops the middle of an O; scraped text drops nothing', () => {
+    const cut = setup();
+    expect(cut.session.carveText('O', 'blade')).toBe(true);
+    expect(cut.fallouts).toHaveLength(1);
+    const scraped = setup();
+    expect(scraped.session.carveText('O', 'scrape')).toBe(true);
+    expect(scraped.fallouts).toHaveLength(0);
+    expect(scraped.session.getEtched().length).toBeGreaterThan(0);
+    // The whole word is one undo step.
+    const word = setup();
+    word.session.carveText('BOO', 'blade');
+    expect(word.session.getLog().ops.length).toBeGreaterThan(1);
+    word.session.undo();
+    expect(word.session.getLog().ops).toHaveLength(0);
+  });
+
+  it('carveText with nothing drawable commits nothing', () => {
+    const { session } = setup();
+    expect(session.carveText('   ', 'blade')).toBe(false);
+    expect(session.carveText('~~', 'scrape')).toBe(false);
     expect(session.canUndo()).toBe(false);
-    expect(session.redo()).toBe(true);
-    expect(session.getLog().ops).toEqual(ops);
   });
 
   it('commits a blade with default width, or per-sample widths when pressure is on', () => {
@@ -149,6 +186,6 @@ describe('cut session', () => {
     session.handlers.onStrokeEnd(s);
     const ops = session.getLog().ops.filter((o) => o.type === 'blade');
     const second = ops[ops.length - 1]!;
-    expect(second.type === 'blade' && second.halfWidths.every((h) => h >= 3 && h <= 4.5)).toBe(true);
+    expect(second.type === 'blade' && second.halfWidths.every((h) => h >= 0.75 && h <= 4.5)).toBe(true);
   });
 });

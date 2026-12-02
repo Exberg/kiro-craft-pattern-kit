@@ -2,8 +2,8 @@ import { append, createLog, type Operation, type OperationLog } from './ops.js';
 import type { SheetBox } from './types.js';
 
 /**
- * Commit_Group history. Each `commit` records a group of ops (e.g. a cut plus its
- * auto-inserted bridges) that undo and redo as one unit (Req 7.3, 7.4, 14.3).
+ * Commit_Group history. Each `commit` records a group of ops (e.g. every stroke of
+ * a carved word) that undo and redo as one unit (Req 7.3, 7.4, 14.3).
  */
 export class History {
   private groups: Operation[][] = [];

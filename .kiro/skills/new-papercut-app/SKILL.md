@@ -9,7 +9,7 @@ Create a new app in `my_apps/<app-name>/` that builds on `kiro_papercut_kit/core
 
 ## Rules
 
-- Import Engine code only from `@paper-cut-kit/core`. Never import from `kiro_papercut_kit/core/src/...` or `kiro_papercut_kit/mcp`.
+- Import Engine code only from `@paper-cut-kit/core`. Never import from `kiro_papercut_kit/core/src/...`.
 - Keep geometry in the Core_Library. The app handles pointer input, rendering, asset loading, theming, and download only.
 - Read preset limits from `PRESETS` in core. Do not hard-code them.
 

@@ -32,14 +32,15 @@ const icon = (glyph: string): string =>
 
 export const MANIFEST: AssetEntry[] = [
   { name: 'scene-bg.svg', kind: 'image', fallback: solid('#120a1c') },
-  { name: 'icon-gouge.svg', kind: 'image', fallback: icon('M16 48 L32 16 L48 48 Z') },
-  { name: 'icon-blade.svg', kind: 'image', fallback: icon('M14 50 L50 14') },
+  { name: 'scoop.png', kind: 'image', fallback: icon('M16 48 L32 16 L48 48 Z') },
+  { name: 'precision_knife.png', kind: 'image', fallback: icon('M14 50 L50 14') },
+  { name: 'icon-scrape.svg', kind: 'image', fallback: icon('M12 52 L36 28 M30 22 L42 34 L52 24 L40 12 Z') },
   { name: 'icon-rotate.svg', kind: 'image', fallback: icon('M48 32 A16 16 0 1 1 32 16 M32 8 L32 24 L44 16') },
   { name: 'icon-export.svg', kind: 'image', fallback: icon('M32 12 V42 M20 30 L32 42 L44 30 M16 52 H48') },
   { name: 'icon-undo.svg', kind: 'image', fallback: icon('M24 20 L14 30 L24 40 M14 30 H40 A10 10 0 0 1 40 50 H30') },
   { name: 'icon-redo.svg', kind: 'image', fallback: icon('M40 20 L50 30 L40 40 M50 30 H24 A10 10 0 0 0 24 50 H34') },
   { name: 'pumpkin-skin.png', kind: 'image', fallback: solid('#e8741a') },
-  { name: 'candle-glow.png', kind: 'image', fallback: solid('#ffb347') },
+  { name: 'candle.png', kind: 'image', fallback: solid('#ffb347') },
 ];
 
 function extensionOf(name: string): string {

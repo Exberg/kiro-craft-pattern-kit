@@ -1,6 +1,6 @@
 import type { PapelSession, Tool } from './session';
 import { SNAP_ANGLES_DEG } from './view';
-import { oplogFileName, oplogJson, runExport } from './export-pipeline';
+import { cuttingSvg, oplogFileName, oplogJson } from './export-pipeline';
 import type { LoadedAssets } from './assets';
 /** Tissue colors, in the order they appear in tissue-swatches.svg. */
 export const SWATCHES: ReadonlyArray<{ name: string; color: string }> = [
@@ -13,7 +13,6 @@ export const SWATCHES: ReadonlyArray<{ name: string; color: string }> = [
 ];
 export interface Toolbar {
   element: HTMLElement;
-  panel: HTMLElement;
   message: HTMLElement;
   /** Refresh pressed/disabled state from the session. */
   refresh(): void;
@@ -33,10 +32,6 @@ export function createToolbar(session: PapelSession, assets: LoadedAssets): Tool
   const element = document.createElement('div');
   element.className = 'pp-toolbar';
   element.setAttribute('role', 'toolbar');
-  const panel = document.createElement('div');
-  panel.className = 'pp-panel';
-  panel.hidden = true;
-  panel.setAttribute('aria-live', 'polite');
   const message = document.createElement('div');
   message.className = 'pp-message';
   message.setAttribute('role', 'status');
@@ -105,30 +100,15 @@ export function createToolbar(session: PapelSession, assets: LoadedAssets): Tool
     const log = session.getLog();
     download(oplogFileName(log), oplogJson(log), 'application/json');
   });
-  const show = (title: string, lines: string[], cls: string) => {
-    panel.replaceChildren();
-    const h = document.createElement('h2');
-    h.textContent = title;
-    const ul = document.createElement('ul');
-    for (const l of lines) {
-      const li = document.createElement('li');
-      li.textContent = l;
-      ul.appendChild(li);
-    }
-    ul.className = cls;
-    panel.append(h, ul);
-    panel.hidden = false;
-  };
   function doExport(): void {
     try {
-      const r = runExport(session.getDesign(), session.getSheet(), session.getPreset());
-      if (!r.ok) return show('Export failed', r.summary, 'pp-fail');
-      download(`papel-picado-${session.getPreset().name}.svg`, r.svg, 'image/svg+xml');
-      show('Validation report', r.summary, r.report.passing ? 'pp-pass' : 'pp-fail');
+      download(`papel-picado-${session.getPreset().name}.svg`, cuttingSvg(session.getDesign(), session.getSheet()), 'image/svg+xml');
+      showMessage('Cutting SVG downloaded. Unfold first if you want the whole sheet.');
     } catch (err) {
-      show('Export failed', [String(err instanceof Error ? err.message : err)], 'pp-fail');
+      showMessage(`Export failed: ${String(err instanceof Error ? err.message : err)}`);
     }
   }
+
   function showMessage(m: string | null): void {
     message.textContent = m ?? '';
     message.hidden = !m;
@@ -144,5 +124,5 @@ export function createToolbar(session: PapelSession, assets: LoadedAssets): Tool
     exportBtn.disabled = false;
   }
   refresh();
-  return { element, panel, message, refresh, showMessage };
+  return { element, message, refresh, showMessage };
 }

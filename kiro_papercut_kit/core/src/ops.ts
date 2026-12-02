@@ -1,13 +1,15 @@
 import type { Pt, SheetBox } from './types.js';
 
-export const SCHEMA_VERSION = 1;
+/** 2: `bridge` ops removed, `etch` ops added, loose pieces fall out on replay. */
+export const SCHEMA_VERSION = 2;
 
 export type Operation =
   | { type: 'gouge'; lasso: Pt[] }
   | { type: 'blade'; path: Pt[]; halfWidths: number[] }
   | { type: 'fold'; line: { a: Pt; b: Pt } }
   | { type: 'unfold' }
-  | { type: 'bridge'; a: Pt; b: Pt; widthMm: number };
+  /** Scrape the surface along a stroke. Removes no material, so nothing falls out. */
+  | { type: 'etch'; path: Pt[]; halfWidths: number[] };
 
 export interface OperationLog {
   schemaVersion: number;
@@ -47,20 +49,17 @@ function validateOp(op: unknown): string | null {
     case 'gouge':
       return isPts(op.lasso, 3) ? null : 'gouge requires lasso with at least 3 points';
     case 'blade':
-      if (!isPts(op.path, 2)) return 'blade requires path with at least 2 points';
+    case 'etch':
+      if (!isPts(op.path, 2)) return `${op.type} requires path with at least 2 points`;
       if (!Array.isArray(op.halfWidths) || op.halfWidths.length !== op.path.length ||
           !op.halfWidths.every((w) => isNum(w) && w >= 0)) {
-        return 'blade requires one non-negative halfWidth per path point';
+        return `${op.type} requires one non-negative halfWidth per path point`;
       }
       return null;
     case 'fold':
       return isObj(op.line) && isPt(op.line.a) && isPt(op.line.b) ? null : 'fold requires line with points a and b';
     case 'unfold':
       return null;
-    case 'bridge':
-      return isPt(op.a) && isPt(op.b) && isNum(op.widthMm) && op.widthMm > 0
-        ? null
-        : 'bridge requires points a, b and positive widthMm';
     default:
       return `unknown operation type: ${String(op.type)}`;
   }

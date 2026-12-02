@@ -5,9 +5,10 @@ uniform vec2 uResolution;
 uniform float uTime;
 uniform float uViewRot;
 uniform int uRibCount;
-uniform sampler2D uMask; // Mask_Texture: R carved, G provisional island, B Ghost_Bridge; image row 0 is the sheet top
+uniform sampler2D uMask; // Mask_Texture: R carved through, G scraped skin; image row 0 is the sheet top
 uniform float uWallThick; // rim sample offset in sheet-UV units
 uniform bool uBackWall;
+uniform sampler2D uLight; // Light_Texture: candle colour per carved area, black = unlit; same layout as uMask
 uniform sampler2D uSkin; // pumpkin-skin texture, repeats around the pumpkin
 
 out vec4 outColor;
@@ -36,12 +37,24 @@ float carvedAt(vec2 st) {
   return texture(uMask, vec2(st.x, 1.0 - st.y)).r > 0.5 ? 1.0 : 0.0;
 }
 
-// Preview layers (green = provisional island, blue = Ghost_Bridge) at sheet UV st.
-vec2 previewAt(vec2 st) {
-  if (!inSheet(st)) return vec2(0.0);
-  vec4 m = texture(uMask, vec2(st.x, 1.0 - st.y));
-  return vec2(m.g > 0.5 ? 1.0 : 0.0, m.b > 0.5 ? 1.0 : 0.0);
+// Scraped = 1 at sheet UV st: the skin is gone but the wall is still there.
+float etchedAt(vec2 st) {
+  if (!inSheet(st)) return 0.0;
+  return texture(uMask, vec2(st.x, 1.0 - st.y)).g > 0.5 ? 1.0 : 0.0;
 }
+// Candle colour at sheet UV st (black outside the sheet).
+vec3 lightAt(vec2 st) {
+  if (!inSheet(st)) return vec3(0.0);
+  return texture(uLight, vec2(st.x, 1.0 - st.y)).rgb;
+}
+// Candle colour at st, only where st is actually carved.
+vec3 litAt(vec2 st) {
+  return lightAt(st) * carvedAt(st);
+}
+const vec2 RIM_DIRS[8] = vec2[8](
+  vec2(1.0, 0.0), vec2(-1.0, 0.0), vec2(0.0, 1.0), vec2(0.0, -1.0),
+  vec2(0.7071, 0.7071), vec2(-0.7071, 0.7071), vec2(0.7071, -0.7071), vec2(-0.7071, -0.7071)
+);
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
@@ -69,51 +82,43 @@ void main() {
   float carved = carvedAt(st);
 
   if (carved > 0.5) {
-    // Candle glow flickers with time; per-pixel hash decorrelates the phase.
+    // Carved areas are dark inside; a candle placed in the area lights it in the candle's colour.
     float h = hash(floor(st * 64.0));
     float flicker = 0.5 + 0.5 * sin(uTime * 9.0 + h * 6.2831853);
     float glow = mix(0.6, 1.0, flicker);
-    vec3 warm = vec3(1.0, 0.72, 0.25);
     float centerFalloff = 0.5 + 0.5 * N.z;
-    color = mix(vec3(0.05, 0.02, 0.0), warm * glow, 0.75 * centerFalloff);
+    vec3 dark = vec3(0.015, 0.008, 0.004);
+    color = mix(dark, lightAt(st) * glow, 0.75 * centerFalloff);
+  } else if (etchedAt(st) > 0.5) {
+    // Scraped skin: pale flesh unlit; with a candle the thin wall glows, softer than a hole.
+    float h = hash(floor(st * 64.0));
+    float flicker = 0.5 + 0.5 * sin(uTime * 7.0 + h * 6.2831853);
+    vec3 flesh = vec3(0.98, 0.72, 0.32) * diffuse;
+    vec3 light = lightAt(st) * mix(0.75, 1.0, flicker);
+    float lit = step(0.02, max(light.r, max(light.g, light.b)));
+    color = mix(flesh * 0.8, mix(flesh * 0.5, light, 0.55) + light * 0.15, lit);
   } else {
-    // Wall-thickness rim: a solid pixel with carved space within uWallThick.
-    float d = uWallThick;
+    // Wall-thickness rim: a solid pixel with carved space within uWallThick. Dark if the
+    // neighbouring hole is unlit; tinted with the candle colour if it is lit.
+    vec3 rimLight = vec3(0.0);
     float near = 0.0;
-    near = max(near, carvedAt(st + vec2(d, 0.0)));
-    near = max(near, carvedAt(st - vec2(d, 0.0)));
-    near = max(near, carvedAt(st + vec2(0.0, d)));
-    near = max(near, carvedAt(st - vec2(0.0, d)));
-    near = max(near, carvedAt(st + vec2(d, d) * 0.7071));
-    near = max(near, carvedAt(st + vec2(-d, d) * 0.7071));
-    near = max(near, carvedAt(st + vec2(d, -d) * 0.7071));
-    near = max(near, carvedAt(st - vec2(d, d) * 0.7071));
+    for (int i = 0; i < 8; i++) {
+      vec2 p = st + RIM_DIRS[i] * uWallThick;
+      near = max(near, carvedAt(p));
+      rimLight = max(rimLight, litAt(p));
+    }
     if (near > 0.5) {
       float flicker = 0.5 + 0.5 * sin(uTime * 9.0);
-      color = mix(color, vec3(1.0, 0.85, 0.5), 0.55 + 0.15 * flicker);
+      float lit = step(0.02, max(rimLight.r, max(rimLight.g, rimLight.b)));
+      vec3 lit_color = mix(color, rimLight, 0.6 + 0.15 * flicker);
+      color = mix(color * 0.55, lit_color, lit);
     }
-
-    // Back-wall glow: carved region on the far side shows as dim light.
+    // Back-wall glow: a lit carved area on the far side shows as dim light.
     if (uBackWall) {
       float lonB = wrapAngle(lon + PI);
-      if (carvedAt(sheetST(lonB, lat)) > 0.5) {
-        color += vec3(0.25, 0.12, 0.03) * 0.5 * (1.0 - N.z);
-      }
+      vec2 stB = sheetST(lonB, lat);
+      color += litAt(stB) * 0.2 * (1.0 - N.z);
     }
-  }
-
-  // Provisional islands: pulsing red glow over the skin.
-  vec2 prev = previewAt(st);
-  if (prev.x > 0.5) {
-    float pulse = 0.5 + 0.5 * sin(uTime * 6.0);
-    color = mix(color, vec3(1.0, 0.1, 0.08), 0.55 + 0.25 * pulse);
-    color += vec3(0.35, 0.0, 0.0) * pulse;
-  }
-  // Ghost_Bridges: dashed pale stripes, unlike the solid skin of committed Bridges.
-  if (prev.y > 0.5) {
-    float dash = step(0.5, fract((st.x + st.y) * 90.0));
-    vec3 pale = vec3(0.92, 0.95, 1.0);
-    color = mix(color, pale, mix(0.15, 0.9, dash));
   }
   // Carvable_Region outline (lon +-60 deg, lat +-50 deg), drawn on the skin.
   float lonAbs = abs(lonW);

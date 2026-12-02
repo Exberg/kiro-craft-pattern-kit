@@ -145,12 +145,12 @@ export function resolveNonZero(ring: Pt[]): Design {
 }
 
 /**
- * Map pressure 0..1 to blade widths in [minFeatureWidthMm, 3 × defaultBladeWidthMm]
+ * Map pressure 0..1 to blade widths in [defaultBladeWidthMm / 2, 3 × defaultBladeWidthMm]
  * and return the half-widths (Req 13.5).
  */
 export function pressureToHalfWidths(pressures: number[], preset: MaterialPreset): number[] {
-  const lo = preset.minFeatureWidthMm;
-  const hi = Math.max(lo, 3 * preset.defaultBladeWidthMm);
+  const lo = preset.defaultBladeWidthMm / 2;
+  const hi = 3 * preset.defaultBladeWidthMm;
   return pressures.map((p) => {
     const t = Number.isFinite(p) ? Math.max(0, Math.min(1, p)) : 0;
     return (lo + t * (hi - lo)) / 2;

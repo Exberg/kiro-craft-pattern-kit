@@ -85,7 +85,7 @@ describe('stroke processor', () => {
   it('maps pressure endpoints to the width range bounds, halved', () => {
     const p = PRESETS.cardstock;
     const [lo, hi] = pressureToHalfWidths([0, 1], p);
-    expect(lo).toBeCloseTo(p.minFeatureWidthMm / 2);
+    expect(lo).toBeCloseTo(p.defaultBladeWidthMm / 4);
     expect(hi).toBeCloseTo((3 * p.defaultBladeWidthMm) / 2);
   });
 });

@@ -7,12 +7,18 @@ import {
   type FoldState,
 } from './fold.js';
 import type { Operation, OperationLog } from './ops.js';
-import type { Design, SheetBox } from './types.js';
+import { dropLoosePieces } from './pieces.js';
+import type { Design, Polygon, SheetBox } from './types.js';
 
 export interface ReplayResult {
+  /** Material still attached after every cut, in sheet mm. */
   design: Design;
+  /** Scraped surface, always inside `design`. */
+  etched: Design;
   /** Fold state after the last op (identity layer only when no folds are active). */
   foldState: FoldState;
+  /** Pieces that fell out during the most recent op. */
+  dropped: Polygon[];
 }
 
 function sheetDesign(sheet: SheetBox): Design {
@@ -29,53 +35,54 @@ function sheetDesign(sheet: SheetBox): Design {
   ];
 }
 
-/** Apply one operation to a replay state; returns the new state. */
-export function applyOperation(state: ReplayResult, op: Operation, sheet: SheetBox): ReplayResult {
-  const { design, foldState } = state;
-  switch (op.type) {
-    case 'gouge': {
-      // Cuts are expressed in folded-view coordinates; map through every layer into sheet space.
-      const region = cutRegionThroughFold(foldState, [{ outer: op.lasso, holes: [] }]);
-      return { design: region.length ? engine.difference(design, clipToSheet(region, sheet)) : design, foldState };
-    }
-    case 'blade': {
-      if (op.path.length === 0) return state;
-      const region = cutRegionThroughFold(foldState, engine.offsetOpen(op.path, op.halfWidths));
-      return { design: region.length ? engine.difference(design, clipToSheet(region, sheet)) : design, foldState };
-    }
-    case 'fold':
-      return { design, foldState: applyFold(foldState, op.line) };
-    case 'unfold':
-      // Semantics: LIFO (Req 8.5). `unfold` pops only the most recent fold, restoring the
-      // layer stack that existed before it. design.md describes a reset to the identity layer;
-      // that is the special case of popping the last remaining fold, after which the state is
-      // the identity layer over the full Sheet and later cuts apply to the flat sheet while
-      // later folds start a fresh stack. With no active folds, `unfold` is a no-op.
-      return { design, foldState: unfold(foldState) };
-    case 'bridge': {
-      // Bridges are already in sheet coordinates and are not routed through folds.
-      const strip = engine.intersect(
-        engine.offsetOpen([op.a, op.b], [op.widthMm / 2, op.widthMm / 2]),
-        sheetDesign(sheet),
-      );
-      return { design: engine.union(design, strip), foldState };
-    }
-  }
-}
-
 function clipToSheet(region: Design, sheet: SheetBox): Design {
   return engine.intersect(region, sheetDesign(sheet));
 }
 
+/** The starting state: the full sheet, nothing etched, no folds. */
+export function initialState(sheet: SheetBox): ReplayResult {
+  return { design: sheetDesign(sheet), etched: [], foldState: initialFoldState(sheet), dropped: [] };
+}
+
+/** Subtract a cut region, drop pieces it set loose, and trim the etch to what is left. */
+function cut(state: ReplayResult, region: Design, sheet: SheetBox): ReplayResult {
+  if (region.length === 0) return { ...state, dropped: [] };
+  const { design, dropped } = dropLoosePieces(engine.difference(state.design, clipToSheet(region, sheet)), sheet);
+  const etched = state.etched.length ? engine.intersect(state.etched, design) : state.etched;
+  return { ...state, design, etched, dropped };
+}
+
+/** Apply one operation to a replay state; returns the new state. Inputs are not mutated. */
+export function applyOperation(state: ReplayResult, op: Operation, sheet: SheetBox): ReplayResult {
+  const { foldState } = state;
+  switch (op.type) {
+    case 'gouge':
+      // Cuts are expressed in folded-view coordinates; map through every layer into sheet space.
+      return cut(state, cutRegionThroughFold(foldState, [{ outer: op.lasso, holes: [] }]), sheet);
+    case 'blade':
+      if (op.path.length === 0) return { ...state, dropped: [] };
+      return cut(state, cutRegionThroughFold(foldState, engine.offsetOpen(op.path, op.halfWidths)), sheet);
+    case 'etch': {
+      if (op.path.length === 0) return { ...state, dropped: [] };
+      const region = cutRegionThroughFold(foldState, engine.offsetOpen(op.path, op.halfWidths));
+      if (region.length === 0) return { ...state, dropped: [] };
+      const etched = engine.intersect(engine.union(state.etched, region), state.design);
+      return { ...state, etched, dropped: [] };
+    }
+    case 'fold':
+      return { ...state, foldState: applyFold(foldState, op.line), dropped: [] };
+    case 'unfold':
+      // LIFO: pops only the most recent fold. With no active folds, `unfold` is a no-op.
+      return { ...state, foldState: unfold(foldState), dropped: [] };
+  }
+}
+
 /**
- * Deterministically rebuild the Design from an Operation_Log, starting from the
+ * Deterministically rebuild the state from an Operation_Log, starting from the
  * full Sheet rectangle and applying ops in order.
  */
 export function replay(log: OperationLog): ReplayResult {
-  let state: ReplayResult = {
-    design: sheetDesign(log.sheet),
-    foldState: initialFoldState(log.sheet),
-  };
+  let state = initialState(log.sheet);
   for (const op of log.ops) state = applyOperation(state, op, log.sheet);
   return state;
 }

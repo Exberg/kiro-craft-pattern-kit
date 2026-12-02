@@ -17,7 +17,10 @@ import {
   type SheetSize,
 } from './projection';
 
-export type Tool = 'gouge' | 'blade' | 'none';
+/** gouge and blade cut through; scrape removes the skin only. */
+export type CarveTool = 'gouge' | 'blade' | 'scrape';
+/** 'light' places candles in carved areas; like 'none' it never starts a carving stroke. */
+export type Tool = CarveTool | 'light' | 'none';
 
 export interface StrokeSample {
   /** Position in sheet mm (Stencil_Coordinates), clamped to the Carvable_Region. */
@@ -31,7 +34,7 @@ export interface StrokeSample {
 }
 
 export interface StrokeInfo {
-  tool: Exclude<Tool, 'none'>;
+  tool: CarveTool;
   pointerId: number;
   pointerType: string;
   samples: readonly StrokeSample[];
@@ -105,9 +108,9 @@ export function createInput(canvas: HTMLCanvasElement, opts: InputOptions): Inpu
   };
 
   const onDown = (e: PointerEvent) => {
-    if (tool === 'none' || active || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (tool === 'none' || tool === 'light' || active || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const samples: StrokeSample[] = [makeSample(e)];
-    const info: StrokeInfo = { tool, pointerId: e.pointerId, pointerType: e.pointerType, samples };
+    const info: StrokeInfo = { tool: tool as CarveTool, pointerId: e.pointerId, pointerType: e.pointerType, samples };
     active = { info, samples };
     canvas.setPointerCapture(e.pointerId);
     e.preventDefault();

@@ -7,27 +7,25 @@ const DOC = fileURLToPath(new URL('../../../.kiro/steering/craft-rules.md', impo
 
 interface Row {
   name: string;
-  minFeatureWidthMm: number;
-  minBridgeWidthMm: number;
   maxSheetMm: { w: number; h: number };
   defaultBladeWidthMm: number;
+  defaultEtchWidthMm: number;
 }
 
-/** Parse the preset table: data rows are `| name | n | n | W x H | n |`. */
+/** Parse the preset table: data rows are `| name | W x H | n | n |`. */
 function parseTable(md: string): Row[] {
   const rows: Row[] = [];
   for (const line of md.split(/\r?\n/)) {
     if (!line.trim().startsWith('|')) continue;
     const cells = line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
-    if (cells.length !== 5) continue;
-    const sheet = /^(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)$/i.exec(cells[3]!);
+    if (cells.length !== 4) continue;
+    const sheet = /^(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)$/i.exec(cells[1]!);
     if (!sheet) continue; // header and separator rows
     rows.push({
       name: cells[0]!,
-      minFeatureWidthMm: Number(cells[1]),
-      minBridgeWidthMm: Number(cells[2]),
       maxSheetMm: { w: Number(sheet[1]), h: Number(sheet[2]) },
-      defaultBladeWidthMm: Number(cells[4]),
+      defaultBladeWidthMm: Number(cells[2]),
+      defaultEtchWidthMm: Number(cells[3]),
     });
   }
   return rows;

@@ -4,16 +4,13 @@ import { PRESETS, getPreset } from '../src/index.js';
 describe('Material_Presets', () => {
   it('defines paper, cardstock, pumpkin with design values', () => {
     expect(PRESETS.paper).toEqual({
-      name: 'paper', minFeatureWidthMm: 0.8, minBridgeWidthMm: 1.0,
-      maxSheetMm: { w: 297, h: 420 }, defaultBladeWidthMm: 0.5,
+      name: 'paper', maxSheetMm: { w: 297, h: 420 }, defaultBladeWidthMm: 0.5, defaultEtchWidthMm: 2,
     });
     expect(PRESETS.cardstock).toEqual({
-      name: 'cardstock', minFeatureWidthMm: 1.5, minBridgeWidthMm: 2.0,
-      maxSheetMm: { w: 305, h: 305 }, defaultBladeWidthMm: 0.8,
+      name: 'cardstock', maxSheetMm: { w: 305, h: 305 }, defaultBladeWidthMm: 0.8, defaultEtchWidthMm: 3,
     });
     expect(PRESETS.pumpkin).toEqual({
-      name: 'pumpkin', minFeatureWidthMm: 6, minBridgeWidthMm: 8,
-      maxSheetMm: { w: 300, h: 250 }, defaultBladeWidthMm: 3,
+      name: 'pumpkin', maxSheetMm: { w: 300, h: 250 }, defaultBladeWidthMm: 3, defaultEtchWidthMm: 8,
     });
   });
 

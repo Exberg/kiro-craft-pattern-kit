@@ -1,7 +1,7 @@
 import * as twgl from 'twgl.js';
 import { invert } from '@paper-cut-kit/core';
-import type { Design, FoldState, GhostBridge, Polygon } from '@paper-cut-kit/core';
-import { fitFrame, rasterizeOverlay, rasterizePanel, rasterizeStack } from '../raster';
+import type { Design, FoldState } from '@paper-cut-kit/core';
+import { fitFrame, rasterizePanel, rasterizeStack } from '../raster';
 import { viewMatrix } from '../view';
 import vertSrc from './papel.vert.glsl?raw';
 import fragSrc from './papel.frag.glsl?raw';
@@ -11,10 +11,6 @@ export interface Scene {
   foldState: FoldState;
   /** Selected tissue swatch color (CSS color). */
   swatchColor: string;
-  /** Live_Preview: provisional islands (red glow). */
-  islands?: Polygon[];
-  /** Live_Preview: Ghost_Bridges. */
-  ghostBridges?: GhostBridge[];
 }
 
 export interface FrameParams {
@@ -55,7 +51,6 @@ export function createRenderer(canvas: HTMLCanvasElement): PapelRenderer | null 
   const texOpts = { min: gl.LINEAR, mag: gl.LINEAR, wrap: gl.CLAMP_TO_EDGE, flipY: 0 } as const;
   const blank = () => twgl.createTexture(gl, { ...texOpts, src: [0, 0, 0, 0], width: 1, height: 1 });
   let stackTex = blank();
-  let overlayTex = blank();
   let panelTex = blank();
   let scene: Scene | null = null;
   let dirty = true;
@@ -72,10 +67,6 @@ export function createRenderer(canvas: HTMLCanvasElement): PapelRenderer | null 
     if (!scene) return;
     const frame = fitFrame(scene.foldState.sheet, w, h);
     stackTex = upload(stackTex, rasterizeStack(scene.design, scene.foldState, scene.swatchColor, frame, w, h));
-    overlayTex = upload(
-      overlayTex,
-      rasterizeOverlay(scene.islands ?? [], scene.ghostBridges ?? [], scene.foldState, frame, w, h),
-    );
     panelTex = upload(
       panelTex,
       rasterizePanel(scene.design, scene.foldState.sheet, scene.swatchColor, PANEL_PX, PANEL_PX),
@@ -106,7 +97,6 @@ export function createRenderer(canvas: HTMLCanvasElement): PapelRenderer | null 
         uResolution: [w, h],
         uInvView: [inv[0], inv[3], 0, inv[1], inv[4], 0, inv[2], inv[5], 1],
         uStack: stackTex,
-        uOverlay: overlayTex,
         uPanel: panelTex,
         uPanelRect: folded ? [w - PANEL_PX - PANEL_MARGIN, PANEL_MARGIN, PANEL_PX, PANEL_PX] : [0, 0, 0, 0],
         uTime: p.time ?? 0,
@@ -115,7 +105,6 @@ export function createRenderer(canvas: HTMLCanvasElement): PapelRenderer | null 
     },
     dispose() {
       gl.deleteTexture(stackTex);
-      gl.deleteTexture(overlayTex);
       gl.deleteTexture(panelTex);
       gl.deleteProgram(programInfo.program);
     },

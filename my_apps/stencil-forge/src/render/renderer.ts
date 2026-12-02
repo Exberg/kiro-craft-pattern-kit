@@ -16,6 +16,8 @@ export interface FrameParams {
 export interface PumpkinRenderer {
   /** Upload a Mask_Texture (carved = white). Row 0 is the sheet top. */
   setMask(source: HTMLCanvasElement | ImageData | ImageBitmap): void;
+  /** Upload the Light_Texture: each carved area painted in its candle colour, black = unlit. Same layout as the mask. */
+  setLight(source: HTMLCanvasElement): void;
   /** Upload the pumpkin skin texture (Req 16: sampled in the fragment shader). */
   setSkin(image: HTMLImageElement | HTMLCanvasElement): void;
   render(params: FrameParams): void;
@@ -29,17 +31,17 @@ export interface PumpkinRenderer {
 export function createRenderer(canvas: HTMLCanvasElement): PumpkinRenderer | null {
   const gl = canvas.getContext('webgl2');
   if (!gl) {
-    console.error('[stencil-forge] WebGL2 is not available.');
+    console.error('[pumpkin-carving-simulator] WebGL2 is not available.');
     return null;
   }
 
   let failed = false;
   const programInfo = twgl.createProgramInfo(gl, [vertSrc, fragSrc], (msg: string) => {
     failed = true;
-    console.error('[stencil-forge] Shader compile/link error:\n' + msg);
+    console.error('[pumpkin-carving-simulator] Shader compile/link error:\n' + msg);
   });
   if (failed || !programInfo) {
-    if (!failed) console.error('[stencil-forge] Shader compile/link error: program creation failed.');
+    if (!failed) console.error('[pumpkin-carving-simulator] Shader compile/link error: program creation failed.');
     return null;
   }
 
@@ -56,6 +58,14 @@ export function createRenderer(canvas: HTMLCanvasElement): PumpkinRenderer | nul
     height: 1,
   });
 
+  let lightTex = twgl.createTexture(gl, {
+    min: gl.LINEAR,
+    mag: gl.LINEAR,
+    wrap: gl.CLAMP_TO_EDGE,
+    src: [0, 0, 0, 255],
+    width: 1,
+    height: 1,
+  });
   let skinTex = twgl.createTexture(gl, {
     min: gl.LINEAR,
     mag: gl.LINEAR,
@@ -84,6 +94,16 @@ export function createRenderer(canvas: HTMLCanvasElement): PumpkinRenderer | nul
         src: source as HTMLCanvasElement,
       });
     },
+    setLight(source) {
+      gl.deleteTexture(lightTex);
+      lightTex = twgl.createTexture(gl, {
+        min: gl.LINEAR,
+        mag: gl.LINEAR,
+        wrap: gl.CLAMP_TO_EDGE,
+        flipY: 0,
+        src: source,
+      });
+    },
     render(p) {
       gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
       gl.clearColor(0, 0, 0, 0); // transparent: the themed scene background shows around the pumpkin
@@ -97,6 +117,7 @@ export function createRenderer(canvas: HTMLCanvasElement): PumpkinRenderer | nul
         uRibCount: p.ribCount,
         uMask: maskTex,
         uSkin: skinTex,
+        uLight: lightTex,
         uWallThick: p.wallThick,
         uBackWall: p.backWall,
       });
@@ -105,6 +126,7 @@ export function createRenderer(canvas: HTMLCanvasElement): PumpkinRenderer | nul
     dispose() {
       gl.deleteTexture(maskTex);
       gl.deleteTexture(skinTex);
+      gl.deleteTexture(lightTex);
       gl.deleteProgram(programInfo.program);
     },
   };

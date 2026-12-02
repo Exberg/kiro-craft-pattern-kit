@@ -1,3 +1,5 @@
+> **Superseded in part.** Islands, bridges, Ghost_Bridges, the Validation_Report, Min_Feature_Width, Min_Bridge_Width, the MCP_Server, and the Validate_Hook have been removed from the kit. Pieces your cuts fully surround now fall out, and a scrape (`etch`) tool replaces bridges. `.kiro/steering/craft-rules.md` describes the current behavior. Ignore requirements and tasks below that mention the removed features.
+
 # Implementation Plan: Paper Cut Kit
 
 ## Overview

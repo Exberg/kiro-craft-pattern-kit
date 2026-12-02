@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { parse, serialize, replay } from '../src/index.js';
+import { SCHEMA_VERSION, parse, serialize, replay } from '../src/index.js';
 import type { Operation, OperationLog, Pt } from '../src/index.js';
 
 // `+ 0` normalizes -0 to 0, which JSON cannot represent.
@@ -28,11 +28,17 @@ const opArb: fc.Arbitrary<Operation> = fc.oneof(
       line: { a, b: { x: a.x + dx, y: a.y + dy } },
     })),
   fc.constant({ type: 'unfold' as const }),
-  fc.record({ type: fc.constant('bridge' as const), a: ptArb, b: ptArb, widthMm: num(0.5, 5) }),
+  fc
+    .array(fc.record({ p: ptArb, w: num(0.5, 6) }), { minLength: 2, maxLength: 5 })
+    .map((s) => ({
+      type: 'etch' as const,
+      path: s.map((e) => e.p),
+      halfWidths: s.map((e) => e.w),
+    })),
 );
 
 const logArb: fc.Arbitrary<OperationLog> = fc.record({
-  schemaVersion: fc.constant(1),
+  schemaVersion: fc.constant(SCHEMA_VERSION),
   sheet: fc.record({ w: fc.integer({ min: 20, max: 120 }), h: fc.integer({ min: 20, max: 120 }) }),
   presetName: fc.constantFrom('paper', 'cardstock', 'pumpkin'),
   ops: fc.array(opArb, { maxLength: 5 }),
@@ -46,7 +52,7 @@ describe('Operation_Log JSON properties', () => {
         expect(parsed.ok).toBe(true);
         if (!parsed.ok) return;
         expect(parsed.value).toEqual(log);
-        expect(replay(parsed.value).design).toEqual(replay(log).design);
+        expect(replay(parsed.value)).toEqual(replay(log));
       }),
       { numRuns: 100 },
     );

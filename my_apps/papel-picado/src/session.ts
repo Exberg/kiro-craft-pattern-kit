@@ -4,8 +4,8 @@
  *
  * Owns the History / Operation_Log (`paper` preset by default). Pointer samples arrive in
  * screen CSS px and are mapped screen → sheet px with the inverse view matrix, then sheet px →
- * mm with the renderer's `fitFrame`. While a stroke is down, `computeProvisional` (with the
- * current `foldState`) runs once per animation frame. Release commits one Commit_Group; an
+ * mm with the renderer's `fitFrame`. While a stroke is down, the candidate cut is applied
+ * through the current `foldState` once per animation frame, so pieces fall out live. Release commits one Commit_Group; an
  * open lasso commits nothing; pointercancel discards the preview. Fold and Unfold commit
  * `fold` / `unfold` ops and play a flip animation by emitting interpolated scenes.
  *
@@ -16,8 +16,8 @@ import {
   PRESETS,
   History,
   applyFold,
+  applyOperation,
   closeStroke,
-  computeProvisional,
   getPreset,
   processStroke,
   replay,
@@ -27,12 +27,10 @@ import type {
   Design,
   FoldLine,
   FoldState,
-  GhostBridge,
   Layer,
   MaterialPreset,
   Operation,
   OperationLog,
-  Polygon,
   Pt,
   SheetBox,
 } from '@paper-cut-kit/core';
@@ -177,7 +175,7 @@ export function createSession(opts: SessionOptions): PapelSession {
   let samples: Pt[] | null = null;
   let strokeTool: Tool = tool;
   let dirty = false;
-  let provisional: { design: Design; islands: Polygon[]; ghostBridges: GhostBridge[] } | null = null;
+  let provisional: { design: Design } | null = null;
 
   let anim: Animation | null = null;
   let frameHandle: number | null = null;
@@ -193,8 +191,6 @@ export function createSession(opts: SessionOptions): PapelSession {
       design: provisional?.design ?? state.design,
       foldState,
       swatchColor: swatch,
-      islands: provisional?.islands ?? [],
-      ghostBridges: provisional?.ghostBridges ?? [],
     });
   };
 
@@ -210,20 +206,11 @@ export function createSession(opts: SessionOptions): PapelSession {
     return 1 / fitFrame(sheet, vp.width, vp.height).scale;
   };
 
-  /** Apply `candidates` one after another, each with its own bridges, through the fold stack. */
-  const chain = (base: Design, candidates: Operation[]) => {
-    let d = base;
-    const ops: Operation[] = [];
-    const islands: Polygon[] = [];
-    const ghostBridges: GhostBridge[] = [];
-    for (const op of candidates) {
-      const r = computeProvisional(d, op, { sheet, preset, foldState: state.foldState });
-      d = r.design;
-      ops.push(...r.ops);
-      islands.push(...r.islands);
-      ghostBridges.push(...r.ghostBridges);
-    }
-    return { design: d, ops, islands, ghostBridges };
+  /** Apply `candidates` one after another through the fold stack, from the committed state. */
+  const chain = (candidates: Operation[]): Design => {
+    let s = state;
+    for (const op of candidates) s = applyOperation(s, op, sheet);
+    return s.design;
   };
 
   /** Gouge ops from a ring: smooth, then resolve self-intersections with NonZero (Req 13.4). */
@@ -301,8 +288,7 @@ export function createSession(opts: SessionOptions): PapelSession {
         if (ops.length === 0) {
           provisional = null;
         } else {
-          const r = chain(state.design, ops);
-          provisional = { design: r.design, islands: r.islands, ghostBridges: r.ghostBridges };
+          provisional = { design: chain(ops) };
         }
         emit();
       }
@@ -505,7 +491,7 @@ export function createSession(opts: SessionOptions): PapelSession {
           emit();
           return;
         }
-        commit(chain(state.design, ops).ops);
+        commit(ops);
       },
       cancel() {
         if (!samples) return;

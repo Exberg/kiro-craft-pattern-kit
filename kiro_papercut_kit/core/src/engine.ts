@@ -24,7 +24,7 @@ export interface GeometryEngine {
   resolveNonZero(ring: Ring): Design;
   /**
    * PolyTree: outer rings are solids, their direct children are holes,
-   * grandchildren are nested solids (Islands inside holes), and so on.
+   * grandchildren are solids nested inside holes, and so on.
    */
   tree(design: Design): PolyNode[];
 }

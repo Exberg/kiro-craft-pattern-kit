@@ -3,7 +3,6 @@ precision highp float;
 uniform vec2 uResolution;   // drawing buffer size in px
 uniform mat3 uInvView;      // screen px -> sheet px (column-major), Req 18.4
 uniform sampler2D uStack;   // folded stack in sheet px frame, straight alpha
-uniform sampler2D uOverlay; // live-preview islands + Ghost_Bridges in sheet px frame
 uniform sampler2D uPanel;   // Unfolded_Preview raster
 uniform vec4 uPanelRect;    // x, y, w, h in screen px (top-left origin); w = 0 hides the panel
 uniform float uTime;
@@ -25,9 +24,7 @@ void main() {
   vec2 s = (uInvView * vec3(p, 1.0)).xy / uResolution;
   if (s.x >= 0.0 && s.x <= 1.0 && s.y >= 0.0 && s.y <= 1.0) {
     vec4 stack = texture(uStack, s);
-    vec4 ov = texture(uOverlay, s);
     col = over(stack, col);
-    col = over(ov, col);
   }
 
   // Fixed vertical Fold_Line at viewport center (Req 18.1): dashed, screen space.

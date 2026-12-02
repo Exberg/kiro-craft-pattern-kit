@@ -1,17 +1,42 @@
+import type { PaperSize } from '@paper-cut-kit/core';
 import type { CutSession } from './session';
 import type { Tool } from './input';
-import { oplogFileName, oplogJson, runExport } from './export-pipeline';
+import { buildPattern, oplogFileName, oplogJson } from './export-pipeline';
 import type { LoadedAssets } from './assets';
+
 export interface ViewSettings {
   ribCount: number;
   backWall: boolean;
+  /** Colour given to the next candle placed in a carved area. */
+  lightColor: string;
+  paper: PaperSize;
 }
+
+/** Candle colour choices shown as swatches. */
+export const LIGHT_COLORS: ReadonlyArray<readonly [name: string, hex: string]> = [
+  ['Amber', '#ff9a2e'],
+  ['Yellow', '#ffe14d'],
+  ['Red', '#ff3b2f'],
+  ['Green', '#4cff6a'],
+  ['Blue', '#3d8bff'],
+  ['Purple', '#b04dff'],
+  ['White', '#fff4e0'],
+];
+
+export interface ToolbarHooks {
+  onClearLights(): void;
+  /** After `carveText` is tried; `ok` is false when nothing could be drawn. */
+  onText(how: 'blade' | 'scrape', ok: boolean): void;
+  onPrinted(pages: number): void;
+  onPrintFailed(error: string): void;
+}
+
 export interface Toolbar {
   element: HTMLElement;
-  panel: HTMLElement;
   /** Refresh pressed/disabled state from the session. */
   refresh(): void;
 }
+
 function download(name: string, data: BlobPart, type: string): void {
   const url = URL.createObjectURL(new Blob([data], { type }));
   const a = document.createElement('a');
@@ -22,19 +47,19 @@ function download(name: string, data: BlobPart, type: string): void {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
 export function createToolbar(
   session: CutSession,
   assets: LoadedAssets,
   settings: ViewSettings,
+  hooks: ToolbarHooks,
 ): Toolbar {
   const element = document.createElement('div');
   element.className = 'sf-toolbar';
   element.setAttribute('role', 'toolbar');
-  const panel = document.createElement('div');
-  panel.className = 'sf-panel';
-  panel.hidden = true;
-  panel.setAttribute('aria-live', 'polite');
-  const button = (label: string, iconName: string | null, onClick: () => void) => {
+  element.setAttribute('aria-label', 'Carving tools');
+
+  const button = (label: string, iconName: string | null, onClick: () => void, title?: string) => {
     const b = document.createElement('button');
     b.type = 'button';
     if (iconName) {
@@ -44,6 +69,7 @@ export function createToolbar(
       b.appendChild(img);
     }
     b.appendChild(document.createTextNode(label));
+    if (title) b.title = title;
     b.addEventListener('click', onClick);
     element.appendChild(b);
     return b;
@@ -53,14 +79,75 @@ export function createToolbar(
     s.className = 'sf-sep';
     element.appendChild(s);
   };
+
   const tools: Array<[Tool, HTMLButtonElement]> = [
-    ['gouge', button('Gouge', 'icon-gouge.svg', () => session.setTool('gouge'))],
-    ['blade', button('Blade', 'icon-blade.svg', () => session.setTool('blade'))],
-    ['none', button('Rotate', 'icon-rotate.svg', () => session.setTool('none'))],
+    ['blade', button('Knife', 'precision_knife.png', () => session.setTool('blade'), 'Cut a line all the way through')],
+    ['gouge', button('Gouge', 'scoop.png', () => session.setTool('gouge'), 'Draw a loop to scoop that shape out')],
+    ['scrape', button('Scrape', 'icon-scrape.svg', () => session.setTool('scrape'), 'Shave off the skin so the flesh glows. Nothing falls out.')],
+    ['light', button('Candle', 'candle.png', () => session.setTool('light'), 'Click a hole or scraped spot to light it')],
+    ['none', button('Rotate', 'icon-rotate.svg', () => session.setTool('none'), 'Drag to turn the pumpkin')],
   ];
+
+  const swatchBox = document.createElement('span');
+  swatchBox.className = 'sf-swatches';
+  swatchBox.setAttribute('role', 'group');
+  swatchBox.setAttribute('aria-label', 'Candle colour');
+  const pickColor = (hex: string) => {
+    settings.lightColor = hex;
+    session.setTool('light');
+    refresh();
+  };
+  const swatches: Array<[string, HTMLButtonElement]> = LIGHT_COLORS.map(([name, hex]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sf-swatch';
+    b.title = name;
+    b.setAttribute('aria-label', `${name} candle`);
+    b.style.background = hex;
+    b.addEventListener('click', () => pickColor(hex));
+    swatchBox.appendChild(b);
+    return [hex, b];
+  });
+  const custom = document.createElement('input');
+  custom.type = 'color';
+  custom.className = 'sf-swatch-custom';
+  custom.title = 'Custom colour';
+  custom.setAttribute('aria-label', 'Custom candle colour');
+  custom.value = settings.lightColor;
+  custom.addEventListener('input', () => pickColor(custom.value));
+  swatchBox.appendChild(custom);
+  element.appendChild(swatchBox);
+  button('Clear candles', null, () => hooks.onClearLights());
+
   sep();
-  const undo = button('Undo', 'icon-undo.svg', () => session.undo());
-  const redo = button('Redo', 'icon-redo.svg', () => session.redo());
+  const undo = button('Undo', 'icon-undo.svg', () => session.undo(), 'Undo (Ctrl+Z)');
+  const redo = button('Redo', 'icon-redo.svg', () => session.redo(), 'Redo (Ctrl+Shift+Z)');
+
+  sep();
+  const textForm = document.createElement('form');
+  textForm.className = 'sf-text';
+  const textInput = document.createElement('input');
+  textInput.type = 'text';
+  textInput.maxLength = 16;
+  textInput.placeholder = 'Type a name';
+  textInput.setAttribute('aria-label', 'Text to carve');
+  const cutText = document.createElement('button');
+  cutText.type = 'submit';
+  cutText.textContent = 'Cut it';
+  cutText.title = 'Cut the letters through. Middles of O, A, B fall out.';
+  const scrapeText = document.createElement('button');
+  scrapeText.type = 'button';
+  scrapeText.textContent = 'Scrape it';
+  scrapeText.title = 'Scrape the letters. Every letter keeps its middle.';
+  const runText = (how: 'blade' | 'scrape') => hooks.onText(how, session.carveText(textInput.value, how));
+  textForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    runText('blade');
+  });
+  scrapeText.addEventListener('click', () => runText('scrape'));
+  textForm.append(textInput, cutText, scrapeText);
+  element.appendChild(textForm);
+
   sep();
   const pressure = button('Pressure width', null, () => session.setPressureWidth(!session.getPressureWidth()));
   const backWall = button('Back wall', null, () => {
@@ -83,49 +170,54 @@ export function createToolbar(
   ribValue.textContent = rib.value;
   ribLabel.append(rib, ribValue);
   element.appendChild(ribLabel);
+
   sep();
-  const exportBtn = button('Export', 'icon-export.svg', () => void doExport());
+  const paperLabel = document.createElement('label');
+  paperLabel.textContent = 'Paper ';
+  const paper = document.createElement('select');
+  for (const [value, name] of [['letter', 'Letter'], ['a4', 'A4']] as const) {
+    const o = document.createElement('option');
+    o.value = value;
+    o.textContent = name;
+    paper.appendChild(o);
+  }
+  paper.value = settings.paper;
+  paper.addEventListener('change', () => {
+    settings.paper = paper.value as PaperSize;
+  });
+  paperLabel.appendChild(paper);
+  element.appendChild(paperLabel);
+  const printBtn = button('Print pattern', 'icon-export.svg', () => void doPrint(), 'Download a life-size pattern to tape on your pumpkin');
   button('Save design', null, () => {
     const log = session.getLog();
     download(oplogFileName(log), oplogJson(log), 'application/json');
   });
-  const show = (title: string, lines: string[], cls: string) => {
-    panel.replaceChildren();
-    const h = document.createElement('h2');
-    h.textContent = title;
-    const ul = document.createElement('ul');
-    for (const l of lines) {
-      const li = document.createElement('li');
-      li.textContent = l;
-      ul.appendChild(li);
-    }
-    ul.className = cls;
-    panel.append(h, ul);
-    panel.hidden = false;
-  };
-  async function doExport(): Promise<void> {
-    exportBtn.disabled = true;
+
+  async function doPrint(): Promise<void> {
+    printBtn.disabled = true;
     try {
-      const r = await runExport(session.getDesign(), session.getSheet(), session.getPreset());
-      if (!r.ok) return show('Export failed', r.summary, 'sf-fail');
-      const base = `stencil-forge-${session.getPreset().name}`;
-      download(`${base}.svg`, r.svg, 'image/svg+xml');
+      const r = await buildPattern(session.getDesign(), session.getEtched(), session.getSheet(), settings.paper);
+      const base = `pumpkin-pattern-${settings.paper}`;
       download(`${base}.pdf`, r.pdf as BlobPart, 'application/pdf');
-      show('Validation report', r.summary, r.report.passing ? 'sf-pass' : 'sf-fail');
+      download(`${base}.svg`, r.svg, 'image/svg+xml');
+      hooks.onPrinted(r.pages);
     } catch (err) {
-      show('Export failed', [String(err instanceof Error ? err.message : err)], 'sf-fail');
+      hooks.onPrintFailed(String(err instanceof Error ? err.message : err));
     } finally {
-      exportBtn.disabled = false;
+      printBtn.disabled = false;
     }
   }
+
   function refresh(): void {
     const cur = session.getTool();
     for (const [t, b] of tools) b.setAttribute('aria-pressed', String(t === cur));
+    for (const [hex, b] of swatches) b.setAttribute('aria-pressed', String(hex === settings.lightColor));
     undo.disabled = !session.canUndo();
     redo.disabled = !session.canRedo();
     pressure.setAttribute('aria-pressed', String(session.getPressureWidth()));
     backWall.setAttribute('aria-pressed', String(settings.backWall));
   }
+
   refresh();
-  return { element, panel, refresh };
+  return { element, refresh };
 }

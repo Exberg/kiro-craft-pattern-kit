@@ -17,7 +17,7 @@ describe('clipper engine', () => {
     expect(r[0]!.holes).toHaveLength(1);
   });
 
-  it('tree nests an island inside a hole', () => {
+  it('tree nests a solid inside a hole', () => {
     const d: Design = [
       { outer: sq(0, 0, 100), holes: [sq(20, 20, 60)] },
       { outer: sq(40, 40, 20), holes: [] },

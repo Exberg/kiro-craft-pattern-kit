@@ -6,7 +6,7 @@ describe('stencil-forge asset fallback', () => {
 
   it('resolves, falls back and warns with the file name when one file fails; present file is returned as loaded', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const missing = 'icon-gouge.svg';
+    const missing = 'scoop.png';
     const present = 'scene-bg.svg';
     const loadedImg = new Image();
     const loader: AssetLoader = async (entry: AssetEntry): Promise<LoadedAsset> => {

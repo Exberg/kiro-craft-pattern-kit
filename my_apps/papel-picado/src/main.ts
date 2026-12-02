@@ -32,7 +32,7 @@ async function init(app: HTMLElement): Promise<void> {
   banner.className = 'pp-banner';
   app.appendChild(banner);
   bar = createToolbar(session, assets);
-  app.append(bar.element, bar.panel, bar.message);
+  app.append(bar.element, bar.message);
   const handle = document.createElement('div');
   handle.title = 'Drag to rotate';
   handle.style.cssText =

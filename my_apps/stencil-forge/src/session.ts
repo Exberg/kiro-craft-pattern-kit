@@ -1,12 +1,14 @@
 /**
- * Cut session for Stencil_Forge (Req 2.4, 15.2-15.8, 17.4, 17.5).
+ * Carving session for Pumpkin Carving Simulator.
  *
  * Owns the History / Operation_Log and turns strokes from `input.ts` into Commit_Groups.
- * While the pointer is down it runs `processStroke` + `computeProvisional` once per animation
- * frame and pushes the provisional Design and preview layers to a mask sink. On release it
- * commits the Commit_Group as one undoable step (gouge: closeStroke + resolveNonZero; blade:
- * default width or pressure widths). pointercancel discards the preview and leaves the log
+ * While the pointer is down it applies the candidate ops once per animation frame and pushes
+ * the result to a mask sink, so the user sees pieces fall out before letting go. On release it
+ * commits the ops as one undoable step. pointercancel discards the preview and leaves the log
  * untouched.
+ *
+ * Tools: gouge (closed lasso, cut through), blade (line, cut through), scrape (wide line that
+ * removes the skin only, so nothing falls out).
  *
  * No DOM or WebGL access: the frame scheduler, mask sink, and px→mm scale are injected, so
  * the session runs under plain vitest.
@@ -14,9 +16,10 @@
 import {
   PRESETS,
   History,
+  applyOperation,
   closeStroke,
-  computeProvisional,
   getPreset,
+  layoutText,
   pressureToHalfWidths,
   processStroke,
   replay,
@@ -24,29 +27,25 @@ import {
 } from '@paper-cut-kit/core';
 import type {
   Design,
-  GhostBridge,
   MaterialPreset,
   Operation,
   OperationLog,
   Polygon,
   Pt,
+  ReplayResult,
   SheetBox,
 } from '@paper-cut-kit/core';
-import type { Input, StrokeInfo, Tool } from './input';
+import type { CarveTool, Input, StrokeInfo, Tool } from './input';
 
-/** Default Auto_Close_Distance in CSS pixels (Req 15.2, 15.3). */
+/** Default Auto_Close_Distance in CSS pixels. */
 export const AUTO_CLOSE_DISTANCE_PX = 24;
 
-export const LASSO_NOT_CLOSED_MESSAGE = 'Lasso not closed: finish the loop near where you started.';
-export const LASSO_TOO_SMALL_MESSAGE = 'Lasso too small: nothing to carve.';
+export const LASSO_NOT_CLOSED_MESSAGE =
+  'That loop got away from you. Finish the gouge near where you started.';
+export const LASSO_TOO_SMALL_MESSAGE = 'Too tiny to scoop. Draw a bigger loop.';
 
-export interface MaskLayers {
-  islands: Polygon[];
-  ghostBridges: GhostBridge[];
-}
-
-/** Receives the Design to rasterize and the preview layers (empty when not previewing). */
-export type MaskSink = (design: Design, layers: MaskLayers) => void;
+/** Receives the material left and the scraped surface to rasterize. */
+export type MaskSink = (design: Design, etched: Design) => void;
 
 export interface SessionOptions {
   /** Schedules `cb` for the next animation frame, e.g. `requestAnimationFrame`. */
@@ -59,6 +58,8 @@ export interface SessionOptions {
   onMessage?: (message: string | null) => void;
   /** Called after any change to tool, history, or settings (toolbar refresh). */
   onChange?: () => void;
+  /** Called after a commit that made pieces fall out. */
+  onFallout?: (pieces: Polygon[]) => void;
   presetName?: string;
   autoClosePx?: number;
 }
@@ -70,11 +71,14 @@ export interface CutSession {
   attachInput(input: Input): void;
   setPressureWidth(on: boolean): void;
   getPressureWidth(): boolean;
+  /** Lay out `text` across the carving area and cut or scrape it as one undoable step. */
+  carveText(text: string, how: 'blade' | 'scrape'): boolean;
   undo(): boolean;
   redo(): boolean;
   canUndo(): boolean;
   canRedo(): boolean;
   getDesign(): Design;
+  getEtched(): Design;
   getLog(): OperationLog;
   getPreset(): MaterialPreset;
   getSheet(): SheetBox;
@@ -107,6 +111,12 @@ function resamplePressures(pressures: number[], n: number): number[] {
   return out;
 }
 
+/** Text fills at most this share of the sheet width, and its capitals this share of the height. */
+const TEXT_MAX_WIDTH = 0.86;
+const TEXT_CAP_HEIGHT = 0.42;
+/** Letter stroke width as a share of cap height. */
+const TEXT_WEIGHT = 0.11;
+
 export function createSession(opts: SessionOptions): CutSession {
   const presetResult = getPreset(opts.presetName ?? 'pumpkin');
   const preset = presetResult.ok ? presetResult.value : PRESETS.pumpkin;
@@ -117,9 +127,8 @@ export function createSession(opts: SessionOptions): CutSession {
   let tool: Tool = 'none';
   let input: Input | null = null;
   let pressureWidth = false;
-  let design: Design = replay(history.log()).design;
+  let state: ReplayResult = replay(history.log());
   let message: string | null = null;
-
   let active: StrokeInfo | null = null;
   let dirty = false;
   let frameHandle: number | null = null;
@@ -129,43 +138,40 @@ export function createSession(opts: SessionOptions): CutSession {
     opts.onMessage?.(m);
   };
   const changed = () => opts.onChange?.();
-  const pushCommitted = () => opts.onMask(design, { islands: [], ghostBridges: [] });
+  const pushCommitted = () => opts.onMask(state.design, state.etched);
 
-  /** Apply `ops` one after another, each with its own bridges, from `base`. */
-  const chain = (base: Design, candidates: Operation[]) => {
-    let d = base;
-    const ops: Operation[] = [];
-    const islands: Polygon[] = [];
-    const ghostBridges: GhostBridge[] = [];
-    for (const op of candidates) {
-      const r = computeProvisional(d, op, { sheet, preset });
-      d = r.design;
-      ops.push(...r.ops);
-      islands.push(...r.islands);
-      ghostBridges.push(...r.ghostBridges);
+  /** Apply `ops` in order from the committed state; collects every piece that fell out. */
+  const chain = (ops: Operation[]) => {
+    let s = state;
+    const dropped: Polygon[] = [];
+    for (const op of ops) {
+      s = applyOperation(s, op, sheet);
+      dropped.push(...s.dropped);
     }
-    return { design: d, ops, islands, ghostBridges };
+    return { state: s, dropped };
   };
 
-  /** Gouge ops from a closed ring: smooth, then resolve self-intersections with NonZero (Req 13.4). */
+  /** Gouge ops from a closed ring: smooth, then resolve self-intersections with NonZero. */
   const gougeOps = (ring: Pt[]): Operation[] => {
     if (ring.length < 3) return [];
     const smooth = processStroke(ring, 'gouge');
     if (smooth.length < 3) return [];
-    const resolved = resolveNonZero(smooth);
     // Holes under NonZero need winding 0 inside a loop (e.g. spirals); only outer rings are cut.
-    return resolved
+    return resolveNonZero(smooth)
       .filter((p) => p.outer.length >= 3)
       .map((p): Operation => ({ type: 'gouge', lasso: p.outer }));
   };
 
-  const bladeOp = (samples: StrokeInfo['samples']): Operation | null => {
+  const lineOp = (samples: StrokeInfo['samples'], kind: 'blade' | 'scrape'): Operation | null => {
     if (samples.length < 2) return null;
     const path = processStroke(
       samples.map((s) => s.sheet),
       'blade',
     );
     if (path.length < 2) return null;
+    if (kind === 'scrape') {
+      return { type: 'etch', path, halfWidths: path.map(() => preset.defaultEtchWidthMm / 2) };
+    }
     const halfWidths = pressureWidth
       ? pressureToHalfWidths(
           resamplePressures(
@@ -184,11 +190,9 @@ export function createSession(opts: SessionOptions): CutSession {
     dirty = false;
   };
 
-  /** Preview ops for the in-progress stroke (gouge is closed implicitly for display). */
-  const previewOps = (stroke: StrokeInfo): Operation[] => {
-    const samples = stroke.samples;
-    if (stroke.tool === 'gouge') return gougeOps(samples.map((s) => s.sheet));
-    const op = bladeOp(samples);
+  const strokeOps = (t: CarveTool, samples: StrokeInfo['samples']): Operation[] => {
+    if (t === 'gouge') return gougeOps(samples.map((s) => s.sheet));
+    const op = lineOp(samples, t);
     return op ? [op] : [];
   };
 
@@ -197,12 +201,12 @@ export function createSession(opts: SessionOptions): CutSession {
     if (!active) return;
     if (dirty) {
       dirty = false;
-      const ops = previewOps(active);
+      const ops = strokeOps(active.tool, active.samples);
       if (ops.length === 0) {
         pushCommitted();
       } else {
-        const r = chain(design, ops);
-        opts.onMask(r.design, { islands: r.islands, ghostBridges: r.ghostBridges });
+        const r = chain(ops).state;
+        opts.onMask(r.design, r.etched);
       }
     }
     frameHandle = opts.requestFrame(frame);
@@ -218,14 +222,16 @@ export function createSession(opts: SessionOptions): CutSession {
   };
 
   const rebuild = () => {
-    design = replay(history.log()).design;
+    state = replay(history.log());
     pushCommitted();
     changed();
   };
 
   const commit = (ops: Operation[]) => {
+    const { dropped } = chain(ops);
     history.commit(ops);
     rebuild();
+    if (dropped.length > 0) opts.onFallout?.(dropped);
   };
 
   const session: CutSession = {
@@ -244,6 +250,24 @@ export function createSession(opts: SessionOptions): CutSession {
       changed();
     },
     getPressureWidth: () => pressureWidth,
+    carveText(text, how) {
+      if (active) return false;
+      const capHeightMm = sheet.h * TEXT_CAP_HEIGHT;
+      const strokes = layoutText(text.trim(), {
+        center: { x: sheet.w / 2, y: sheet.h / 2 },
+        capHeightMm,
+        maxWidthMm: sheet.w * TEXT_MAX_WIDTH,
+      });
+      if (strokes.length === 0) return false;
+      // Shrunk text gets thinner strokes, so measure the laid-out cap height.
+      const ys = strokes.flat().map((p) => p.y);
+      const half = (Math.max(...ys) - Math.min(...ys)) * TEXT_WEIGHT * 0.5;
+      const type = how === 'scrape' ? 'etch' : 'blade';
+      const ops = strokes.map((path): Operation => ({ type, path, halfWidths: path.map(() => half) }));
+      setMessage(null);
+      commit(ops);
+      return true;
+    },
     undo() {
       if (active) return false;
       const ok = history.undo();
@@ -264,7 +288,8 @@ export function createSession(opts: SessionOptions): CutSession {
     },
     canUndo: () => history.canUndo(),
     canRedo: () => history.canRedo(),
-    getDesign: () => design,
+    getDesign: () => state.design,
+    getEtched: () => state.etched,
     getLog: () => history.log(),
     getPreset: () => preset,
     getSheet: () => sheet,
@@ -305,14 +330,13 @@ export function createSession(opts: SessionOptions): CutSession {
             return;
           }
         } else {
-          const op = bladeOp(samples);
-          if (op) ops = [op];
+          ops = strokeOps(stroke.tool, samples);
         }
         if (ops.length === 0) {
           pushCommitted();
           return;
         }
-        commit(chain(design, ops).ops);
+        commit(ops);
       },
       onStrokeCancel() {
         if (!active) return;

@@ -58,20 +58,6 @@ function pumpkin(w, h) {
   return encodePng(w, h, buf);
 }
 
-function candle(w, h) {
-  const buf = Buffer.alloc(w * h * 4);
-  const cx = (w - 1) / 2, cy = (h - 1) / 2, r = Math.min(w, h) / 2;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const t = Math.min(1, Math.hypot(x - cx, y - cy) / r);
-      const a = Math.pow(1 - t, 2);
-      const i = (y * w + x) * 4;
-      buf[i] = 255; buf[i + 1] = clamp(210 - 110 * t); buf[i + 2] = clamp(120 - 90 * t); buf[i + 3] = clamp(255 * a);
-    }
-  }
-  return encodePng(w, h, buf);
-}
 
 writeFileSync(join(outDir, 'pumpkin-skin.png'), pumpkin(256, 256));
-writeFileSync(join(outDir, 'candle-glow.png'), candle(256, 256));
-console.log('wrote pumpkin-skin.png, candle-glow.png');
+console.log('wrote pumpkin-skin.png');

@@ -7,7 +7,7 @@ const validOps: Operation[] = [
   { type: 'blade', path: [p(0, 0), p(5, 5)], halfWidths: [1, 1.5] },
   { type: 'fold', line: { a: p(50, 0), b: p(50, 100) } },
   { type: 'unfold' },
-  { type: 'bridge', a: p(1, 1), b: p(2, 2), widthMm: 1.5 },
+  { type: 'etch', path: [p(0, 0), p(5, 5)], halfWidths: [4, 4] },
 ];
 
 describe('operation log', () => {
@@ -38,7 +38,7 @@ describe('operation log', () => {
   it('reports the index of the first malformed op', () => {
     const log = {
       ...createLog({ w: 100, h: 100 }, 'paper'),
-      ops: [validOps[0], validOps[3], { type: 'bridge', a: p(0, 0), b: p(1, 1) }, { type: 'nope' }],
+      ops: [validOps[0], validOps[3], { type: 'etch', path: [p(0, 0), p(1, 1)] }, { type: 'nope' }],
     };
     const res = parse(JSON.stringify(log));
     expect(res.ok).toBe(false);

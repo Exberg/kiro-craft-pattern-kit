@@ -61,7 +61,7 @@ function nodesToDesign(nodes: PolyNode[], out: Design): Design {
     const holes: Ring[] = [];
     for (const h of n.children) {
       holes.push(h.ring);
-      nodesToDesign(h.children, out); // islands nested inside holes
+      nodesToDesign(h.children, out); // solids nested inside holes
     }
     out.push({ outer: n.ring, holes });
   }

@@ -7,8 +7,6 @@ const EPS = 1e-9;
 
 const presetArb: fc.Arbitrary<MaterialPreset> = fc
   .record({
-    minFeatureWidthMm: fc.double({ min: 0.1, max: 10, noNaN: true }),
-    minBridgeWidthMm: fc.double({ min: 0.1, max: 10, noNaN: true }),
     defaultBladeWidthMm: fc.double({ min: 0.1, max: 5, noNaN: true }),
   })
   .map((r) => ({
@@ -25,9 +23,8 @@ describe('Stroke_Processor properties', () => {
       fc.property(pressuresArb, presetArb, (pressures, preset) => {
         const halves = pressureToHalfWidths(pressures, preset);
         expect(halves).toHaveLength(pressures.length);
-        // The upper bound never falls below the lower bound (see pressureToHalfWidths).
-        const lo = preset.minFeatureWidthMm;
-        const hi = Math.max(lo, 3 * preset.defaultBladeWidthMm);
+        const lo = preset.defaultBladeWidthMm / 2;
+        const hi = 3 * preset.defaultBladeWidthMm;
         for (const h of halves) {
           const width = 2 * h;
           expect(width).toBeGreaterThanOrEqual(lo - EPS);

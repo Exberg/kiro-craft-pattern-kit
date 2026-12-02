@@ -18,9 +18,4 @@ body {
 .pp-toolbar select { font: inherit; }
 .pp-sep { width: 1px; align-self: stretch; background: #7b2fbf; }
 .pp-message { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 3; padding: 8px 14px; border: 1px solid #ffd400; border-radius: 10px; background: rgba(42, 15, 46, .92); }
-.pp-panel { position: fixed; left: 16px; bottom: 16px; z-index: 3; max-width: 360px; padding: 10px 14px; border: 1px solid #ff7a00; border-radius: 12px; background: rgba(42, 15, 46, .92); }
-.pp-panel[hidden], .pp-message[hidden] { display: none; }
-.pp-panel h2 { margin: 0 0 6px; font-size: 1rem; color: #ffd400; }
-.pp-panel ul { margin: 0; padding-left: 18px; }
-.pp-panel .pp-fail { color: #ff7a6b; }
-.pp-panel .pp-pass { color: #9be28a; }
+.pp-message[hidden] { display: none; }

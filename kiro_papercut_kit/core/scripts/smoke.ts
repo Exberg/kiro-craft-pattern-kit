@@ -1,14 +1,4 @@
-import {
-  addBridges,
-  applyGouge,
-  getPreset,
-  validate,
-  type BridgeRecord,
-  type Design,
-  type Polygon,
-  type Pt,
-  type SheetBox,
-} from '../dist/index.js';
+import { applyOperation, initialState, toPatternPdf, type Operation, type Pt, type SheetBox } from '../dist/index.js';
 
 function fail(message: string): never {
   console.error(`smoke test failed: ${message}`);
@@ -22,38 +12,20 @@ function circle(cx: number, cy: number, r: number, n = 64): Pt[] {
   });
 }
 
-const presetResult = getPreset('paper');
-if (!presetResult.ok) fail(presetResult.error);
-const preset = presetResult.value;
-
 const sheet: SheetBox = { w: 100, h: 100 };
-const solid: Design = [
-  {
-    outer: [
-      { x: 0, y: 0 },
-      { x: sheet.w, y: 0 },
-      { x: sheet.w, y: sheet.h },
-      { x: 0, y: sheet.h },
-    ],
-    holes: [],
-  },
-];
+const loop = [...circle(50, 50, 30), circle(50, 50, 30)[0]!];
 
-// A 2 mm wide ring cut leaves the disc inside it floating.
-const ring: Polygon = { outer: circle(50, 50, 30), holes: [circle(50, 50, 28)] };
-const cut = applyGouge(solid, ring, sheet);
+// A closed cut drops the disc it surrounds.
+const cut: Operation = { type: 'blade', path: loop, halfWidths: loop.map(() => 0.5) };
+const afterCut = applyOperation(initialState(sheet), cut, sheet);
+console.log(`cut: ${afterCut.dropped.length} piece(s) fell out`);
+if (afterCut.dropped.length !== 1) fail('expected the disc to fall out');
 
-const bridged = addBridges(cut, sheet, preset);
-if (!bridged.ok) fail(bridged.error);
+// The same loop scraped instead keeps everything.
+const etch: Operation = { type: 'etch', path: loop, halfWidths: loop.map(() => 2) };
+const afterEtch = applyOperation(initialState(sheet), etch, sheet);
+console.log(`etch: ${afterEtch.dropped.length} piece(s) fell out`);
+if (afterEtch.dropped.length !== 0 || afterEtch.etched.length === 0) fail('expected a scraped ring and no fallout');
 
-const records: BridgeRecord[] = bridged.value.ops.map((o) => ({
-  a: o.a,
-  b: o.b,
-  widthMm: o.widthMm,
-}));
-const report = validate(bridged.value.design, sheet, preset, records);
-
-console.log(`pieces: ${report.pieceCount}`);
-if (report.pieceCount !== 1 || !report.passing) {
-  fail(`piece count ${report.pieceCount}, ${report.findings.length} finding(s)`);
-}
+const { tilePages } = await toPatternPdf({ ...afterEtch, sheet }, { paper: 'letter' });
+console.log(`pattern: ${tilePages} page(s)`);

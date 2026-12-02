@@ -1,5 +1,5 @@
 import { PRESETS, toPreview } from '@paper-cut-kit/core';
-import type { Design, GhostBridge, Polygon, Ring, SheetBox } from '@paper-cut-kit/core';
+import type { Design, Polygon, Ring, SheetBox } from '@paper-cut-kit/core';
 
 export const PUMPKIN_SHEET: SheetBox = { ...PRESETS.pumpkin.maxSheetMm };
 
@@ -19,14 +19,7 @@ export function fullSheetDesign(sheet: SheetBox): Design {
   ];
 }
 
-export interface PreviewLayers {
-  /** Provisional islands, drawn in the green channel. */
-  islands?: Polygon[];
-  /** Ghost_Bridges, drawn in the blue channel as segments of their width. */
-  ghostBridges?: GhostBridge[];
-}
-
-function tracePolygons(ctx: CanvasRenderingContext2D, polys: Polygon[], k: number): void {
+export function tracePolygons(ctx: CanvasRenderingContext2D, polys: Polygon[], k: number): void {
   ctx.beginPath();
   const ring = (r: Ring) => {
     r.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x * k, p.y * k) : ctx.lineTo(p.x * k, p.y * k)));
@@ -40,13 +33,13 @@ function tracePolygons(ctx: CanvasRenderingContext2D, polys: Polygon[], k: numbe
 
 /**
  * Rasterize a Design into a Mask_Texture canvas in Stencil_Coordinates (sheet mm, origin
- * top-left, row 0 = sheet top). Red = carved (sheet minus solids), green = provisional
- * island, blue = Ghost_Bridge. Returns null when 2D canvas is unavailable.
+ * top-left, row 0 = sheet top). Red = carved through (sheet minus solids), green = scraped
+ * skin. Returns null when 2D canvas is unavailable.
  */
 export function rasterizeMask(
   design: Design,
   sheet: SheetBox,
-  layers: PreviewLayers = {},
+  etched: Design = [],
   pxPerMm: number = MASK_PX_PER_MM,
 ): HTMLCanvasElement | null {
   const canvas = document.createElement('canvas');
@@ -61,21 +54,10 @@ export function rasterizeMask(
   ctx.fillStyle = '#000000';
   tracePolygons(ctx, toPreview(design), k);
   ctx.fill('evenodd');
-  if (layers.islands?.length) {
+  if (etched.length) {
     ctx.fillStyle = '#00ff00';
-    tracePolygons(ctx, layers.islands, k);
-    ctx.fill('evenodd');
-  }
-  if (layers.ghostBridges?.length) {
-    ctx.strokeStyle = '#0000ff';
-    ctx.lineCap = 'butt';
-    for (const g of layers.ghostBridges) {
-      ctx.lineWidth = g.widthMm * k;
-      ctx.beginPath();
-      ctx.moveTo(g.a.x * k, g.a.y * k);
-      ctx.lineTo(g.b.x * k, g.b.y * k);
-      ctx.stroke();
-    }
+    tracePolygons(ctx, etched, k);
+    ctx.fill('nonzero');
   }
   return canvas;
 }

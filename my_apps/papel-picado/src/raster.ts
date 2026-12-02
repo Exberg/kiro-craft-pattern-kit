@@ -1,5 +1,5 @@
 import { toPreview } from '@paper-cut-kit/core';
-import type { Design, FoldState, GhostBridge, Mat3, Polygon, Ring, SheetBox } from '@paper-cut-kit/core';
+import type { Design, FoldState, Mat3, Polygon, Ring, SheetBox } from '@paper-cut-kit/core';
 
 /** Maps sheet mm to canvas pixels: `px = mm * scale + (ox, oy)`. */
 export interface SheetFrame {
@@ -70,50 +70,6 @@ export function rasterizeStack(
     ctx.lineWidth = 1 / frame.scale;
     ctx.strokeStyle = 'rgba(255,255,255,0.35)';
     ctx.stroke();
-    ctx.restore();
-  }
-  return canvas;
-}
-
-/**
- * Rasterize Live_Preview: provisional islands with a red glow and Ghost_Bridges as dashed cyan
- * strokes, distinct from committed Bridges (Req 15.6). Drawn through each Layer transform.
- */
-export function rasterizeOverlay(
-  islands: Polygon[],
-  ghostBridges: GhostBridge[],
-  foldState: FoldState,
-  frame: SheetFrame,
-  width: number,
-  height: number,
-): HTMLCanvasElement | null {
-  const canvas = makeCanvas(width, height);
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-  for (const layer of foldState.layers) {
-    ctx.save();
-    setFrame(ctx, frame);
-    trace(ctx, [layer.coverage]);
-    ctx.clip('evenodd');
-    setFrame(ctx, frame, layer.transform);
-    if (islands.length > 0) {
-      trace(ctx, islands);
-      ctx.shadowColor = 'rgba(255,40,40,1)';
-      ctx.shadowBlur = 14;
-      ctx.fillStyle = 'rgba(255,50,50,0.55)';
-      ctx.fill('evenodd');
-    }
-    ctx.shadowBlur = 0;
-    ctx.setLineDash([6 / frame.scale, 4 / frame.scale]);
-    ctx.lineCap = 'butt';
-    ctx.strokeStyle = 'rgba(80,240,255,0.95)';
-    for (const b of ghostBridges) {
-      ctx.lineWidth = Math.max(b.widthMm, 1.5 / frame.scale);
-      ctx.beginPath();
-      ctx.moveTo(b.a.x, b.a.y);
-      ctx.lineTo(b.b.x, b.b.y);
-      ctx.stroke();
-    }
     ctx.restore();
   }
   return canvas;
