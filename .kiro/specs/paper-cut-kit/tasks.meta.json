@@ -1,0 +1,1417 @@
+{
+  "pbtResults": {
+    "3.2 Write property test for Integer_Coordinates round-trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1796191372001
+    },
+    "3.5 Write property test for SVG flattening tolerance": {
+      "status": "passed",
+      "lastRunTimestamp": 1796191710302
+    },
+    "3.7 Write property test for cuts staying inside the Sheet": {
+      "status": "passed",
+      "lastRunTimestamp": 1796191811740
+    },
+    "6.4 Write property test for deterministic replay": {
+      "status": "passed",
+      "lastRunTimestamp": 1796192500145
+    },
+    "6.5 Write property test for JSON round-trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1796192514761
+    },
+    "6.8 Write property test for main-piece selection": {
+      "status": "passed",
+      "lastRunTimestamp": 1796192643538
+    },
+    "6.10 Write property test for bridge reconnection": {
+      "status": "passed",
+      "lastRunTimestamp": 1796192958377
+    },
+    "7.4 Write property test for the passing condition": {
+      "status": "passed",
+      "lastRunTimestamp": 1796193156794
+    },
+    "7.6 Write property test for Cutting_SVG round-trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1796193391640
+    },
+    "9.2 Write property test for pressure width range": {
+      "status": "passed",
+      "lastRunTimestamp": 1796193727760
+    },
+    "9.4 Write property test for preview matching commit": {
+      "status": "passed",
+      "lastRunTimestamp": 1796193977583
+    }
+  },
+  "executionHistory": {
+    "1.1 Create the root workspace files": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190815731
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190829894
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190899724
+      }
+    ],
+    "1.2 Create the Core_Library package skeleton at `kiro_papercut_kit/core`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190815806
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190906842
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190988721
+      }
+    ],
+    "1.3 Create the MCP_Server package skeleton at `kiro_papercut_kit/mcp`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190815842
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190995371
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191180003
+      }
+    ],
+    "1.4 Create the Stencil_Forge package skeleton at `my_apps/stencil-forge`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190815911
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190995979
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191180401
+      }
+    ],
+    "1.5 Create the Papel_Picado_Studio package skeleton at `my_apps/papel-picado`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190815944
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190996486
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191181025
+      }
+    ],
+    "2. Checkpoint: workspace builds and tests": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190815977
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191187466
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191248302
+      }
+    ],
+    "3.1 Implement core types and the Integer_Coordinates model": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816012
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191254544
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191312682
+      }
+    ],
+    "3.2 Write property test for Integer_Coordinates round-trip": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816044
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191318958
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191449086
+      }
+    ],
+    "3.3 Implement the `GeometryEngine` interface and `clipper2-ts` adapter": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816106
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191319350
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191449828
+      }
+    ],
+    "3.4 Implement the Shape_Parser in `src/shapes.ts`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816136
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191456192
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191630684
+      }
+    ],
+    "3.5 Write property test for SVG flattening tolerance": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816164
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191636914
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191736872
+      }
+    ],
+    "3.6 Implement the Cutter in `src/cut.ts`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816192
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191637028
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191736265
+      }
+    ],
+    "3.7 Write property test for cuts staying inside the Sheet": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816221
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191743202
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191826972
+      }
+    ],
+    "4.1 Implement pumpkin projection math in `my_apps/stencil-forge/src/projection.ts`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816256
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191743817
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191827657
+      }
+    ],
+    "4.2 Write unit tests for projection math": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816291
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191841740
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191943528
+      }
+    ],
+    "4.3 Implement the twgl full-screen-quad renderer with a test mask": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816336
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191842425
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191944363
+      }
+    ],
+    "4.4 Implement the render loop and drag-to-rotate": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816363
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191950931
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192021438
+      }
+    ],
+    "5. Checkpoint: core geometry and shader prototype": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816392
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192028269
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192084085
+      }
+    ],
+    "6.1 Implement Operation types and the Operation_Log in `src/ops.ts`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816455
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192090538
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192174179
+      }
+    ],
+    "6.2 Implement the Folder in `src/fold.ts`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816488
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192180947
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192313152
+      }
+    ],
+    "6.3 Implement the fold-aware Replayer and Commit_Group history": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816516
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192327222
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192439113
+      }
+    ],
+    "6.4 Write property test for deterministic replay": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816550
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192446582
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192577493
+      }
+    ],
+    "6.5 Write property test for JSON round-trip": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816582
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192447086
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192578515
+      }
+    ],
+    "6.6 Write property test for fold symmetry on unfold": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816611
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192447908
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192579709
+      }
+    ],
+    "6.7 Implement the Island_Detector in `src/islands.ts`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816644
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192448635
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192580423
+      }
+    ],
+    "6.8 Write property test for main-piece selection": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816672
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192587839
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192770075
+      }
+    ],
+    "6.9 Implement the Bridge_Builder in `src/bridges.ts`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816704
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192588554
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192770778
+      }
+    ],
+    "6.10 Write property test for bridge reconnection": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816732
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192778491
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192977284
+      }
+    ],
+    "7.1 Implement Material_Presets in `src/presets.ts`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816761
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192779081
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192978238
+      }
+    ],
+    "7.2 Implement the Validator in `src/validate.ts`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816791
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192986178
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796193088743
+      }
+    ],
+    "7.3 Write property test for sub-threshold detection": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816822
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796193095818
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796193309766
+      }
+    ],
+    "7.4 Write property test for the passing condition": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816854
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796193096665
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796193310634
+      }
+    ],
+    "7.5 Implement the Exporter and Cutting_SVG parser": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816882
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796193097411
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796193308737
+      }
+    ],
+    "7.6 Write property test for Cutting_SVG round-trip": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816910
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796193317906
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796193411416
+      }
+    ],
+    "7.7 Implement the Smoke_Test script": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816941
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796193318458
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796193410654
+      }
+    ],
+    "8. Checkpoint: core engine complete except strokes and preview": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816970
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796193418504
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796193503770
+      }
+    ],
+    "9.1 Implement the Stroke_Processor in `src/stroke.ts`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190816997
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796193510741
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796193673259
+      }
+    ],
+    "9.2 Write property test for pressure width range": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817026
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796193679289
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796193913172
+      }
+    ],
+    "9.3 Implement `computeProvisional` in `src/preview.ts`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817056
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796193680106
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796193914169
+      }
+    ],
+    "9.4 Write property test for preview matching commit": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817094
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796193921467
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194002089
+      }
+    ],
+    "9.5 Finalize the core public API and boundary test": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817126
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796193922475
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194001042
+      }
+    ],
+    "10. Checkpoint: Core_Library complete": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817155
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194009586
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194395905
+      }
+    ],
+    "11.1 Create Stencil_Forge Placeholder_Assets in `my_apps/stencil-forge/assets/`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817189
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194403120
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194474719
+      }
+    ],
+    "11.2 Create Papel_Picado_Studio Placeholder_Assets in `my_apps/papel-picado/assets/`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817216
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194403846
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194475935
+      }
+    ],
+    "11.3 Implement the Stencil_Forge Asset_Manifest and Asset_Loader in `my_apps/stencil-forge/src/assets.ts`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817292
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194484429
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194605251
+      }
+    ],
+    "11.4 Write the Stencil_Forge asset fallback test": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817325
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194612645
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194704069
+      }
+    ],
+    "11.5 Implement the Papel_Picado_Studio Asset_Manifest and Asset_Loader in `my_apps/papel-picado/src/assets.ts`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817357
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194485558
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194603864
+      }
+    ],
+    "11.6 Write the Papel_Picado_Studio asset fallback test": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817412
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194613706
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194702988
+      }
+    ],
+    "11.7 Write build-output asset tests": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817445
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194614285
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194704903
+      }
+    ],
+    "12.1 Implement pointer capture and carving-surface mapping in `my_apps/stencil-forge/src/input.ts`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817479
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194712923
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194882293
+      }
+    ],
+    "12.2 Implement Mask_Texture rasterization in `my_apps/stencil-forge/src/mask.ts`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817518
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194713544
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194883372
+      }
+    ],
+    "12.3 Implement the cut session in `my_apps/stencil-forge/src/session.ts`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817558
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194890733
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796195163769
+      }
+    ],
+    "12.4 Implement the Stencil_Forge toolbar, theming, and export": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817601
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796195172110
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796195489287
+      }
+    ],
+    "12.5 Write unit tests for the Stencil_Forge session": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817648
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796195496530
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796195828547
+      }
+    ],
+    "13.1 Implement the view transform in `my_apps/papel-picado/src/view.ts`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817695
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194714230
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194881223
+      }
+    ],
+    "13.2 Implement the Papel_Picado_Studio renderer": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817735
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194891408
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796195163669
+      }
+    ],
+    "13.3 Implement rotation gestures": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817770
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796195172218
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796195488307
+      }
+    ],
+    "13.4 Implement the fold, cut, and unfold session in `my_apps/papel-picado/src/session.ts`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817809
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796195497379
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796195828695
+      }
+    ],
+    "13.5 Implement the Papel_Picado_Studio toolbar, theming, and export": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817838
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796195841714
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796196049337
+      }
+    ],
+    "13.6 Write unit tests for Papel_Picado_Studio view and session logic": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817866
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796196056560
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796196418878
+      }
+    ],
+    "14. Checkpoint: both Demo_Apps build on the Core_Library": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817895
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796196426030
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796196511826
+      }
+    ],
+    "15.1 Implement the MCP tools in `kiro_papercut_kit/mcp/src/`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817919
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796196522408
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796196747265
+      }
+    ],
+    "15.2 Write MCP_Server tests": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817945
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796196754880
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796196904885
+      }
+    ],
+    "16.1 Write `setup.sh`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190817971
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796196755468
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796196905163
+      }
+    ],
+    "16.2 Write `setup.bat`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190818007
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796196756496
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796196905215
+      }
+    ],
+    "16.3 Write a Setup_Script test": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190818044
+      },
+      {
+        "executionId": "5dbc4f84-2b9f-4d19-a711-11803b47249b",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796199904465
+      },
+      {
+        "executionId": "5dbc4f84-2b9f-4d19-a711-11803b47249b",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796200065779
+      }
+    ],
+    "16.4 Write the Steering_Docs": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190818078
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796196757314
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796196905387
+      }
+    ],
+    "16.5 Write the steering sync test": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190818120
+      },
+      {
+        "executionId": "5dbc4f84-2b9f-4d19-a711-11803b47249b",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796199905398
+      },
+      {
+        "executionId": "5dbc4f84-2b9f-4d19-a711-11803b47249b",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796200066479
+      }
+    ],
+    "16.6 Implement the Validate_Command, saved designs, and the Validate_Hook on `my_apps/**`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190818154
+      },
+      {
+        "executionId": "5dbc4f84-2b9f-4d19-a711-11803b47249b",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796199905850
+      },
+      {
+        "executionId": "5dbc4f84-2b9f-4d19-a711-11803b47249b",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796200067422
+      }
+    ],
+    "16.7 Write the four Kiro_Skills": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190818196
+      },
+      {
+        "executionId": "0739759d-57be-4618-a77a-23e6a471ab56",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796199533291
+      },
+      {
+        "executionId": "0739759d-57be-4618-a77a-23e6a471ab56",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796199650238
+      }
+    ],
+    "16.8 Write the MCP_Config at `.kiro/settings/mcp.json`": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190818287
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796196757848
+      },
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796196912109
+      },
+      {
+        "executionId": "0739759d-57be-4618-a77a-23e6a471ab56",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796199533187
+      },
+      {
+        "executionId": "0739759d-57be-4618-a77a-23e6a471ab56",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796199650689
+      },
+      {
+        "executionId": "5dbc4f84-2b9f-4d19-a711-11803b47249b",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796199888266
+      }
+    ],
+    "16.9 Write Starter_Kit structure tests": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190818328
+      },
+      {
+        "executionId": "5dbc4f84-2b9f-4d19-a711-11803b47249b",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796200073772
+      },
+      {
+        "executionId": "5dbc4f84-2b9f-4d19-a711-11803b47249b",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796200242800
+      }
+    ],
+    "16.10 Write `README.md` in the InteractionKit flow": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190818366
+      },
+      {
+        "executionId": "5dbc4f84-2b9f-4d19-a711-11803b47249b",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796200074481
+      },
+      {
+        "executionId": "5dbc4f84-2b9f-4d19-a711-11803b47249b",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796200243503
+      }
+    ],
+    "16.11 Write an engine-only workspace check": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190818405
+      },
+      {
+        "executionId": "5dbc4f84-2b9f-4d19-a711-11803b47249b",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796200074961
+      },
+      {
+        "executionId": "5dbc4f84-2b9f-4d19-a711-11803b47249b",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796200244331
+      }
+    ],
+    "17. Final checkpoint: Starter_Kit complete": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796190818449
+      },
+      {
+        "executionId": "5dbc4f84-2b9f-4d19-a711-11803b47249b",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796200251639
+      },
+      {
+        "executionId": "5dbc4f84-2b9f-4d19-a711-11803b47249b",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796200680062
+      }
+    ],
+    "1. Scaffold the InteractionKit-style layout and pnpm workspace": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191181080
+      }
+    ],
+    "3. Implement core geometry foundation": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796191827037
+      }
+    ],
+    "4. Prototype the Pumpkin_Renderer shader (highest-risk item)": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192021491
+      }
+    ],
+    "6. Implement operations, folding, replay, islands, and bridges in core": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796192977327
+      }
+    ],
+    "7. Implement presets, validation, export, and the Smoke_Test in core": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796193411452
+      }
+    ],
+    "9. Implement the Stroke_Processor and Cut_Previewer in core": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194002128
+      }
+    ],
+    "11. Implement app asset loading and original Placeholder_Assets": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796194704954
+      }
+    ],
+    "12. Build Stencil_Forge on the Core_Library": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796195828646
+      }
+    ],
+    "13. Build Papel_Picado_Studio on the Core_Library": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796196418909
+      }
+    ],
+    "15. Build the MCP_Server": [
+      {
+        "executionId": "72e6419a-b6b8-46e0-87f1-a75c7985b807",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796196904961
+      }
+    ],
+    "16. Ship the Starter_Kit files": [
+      {
+        "executionId": "5dbc4f84-2b9f-4d19-a711-11803b47249b",
+        "chatSessionId": "sess_d899edd9-6900-49f9-803d-eeb71f86089e",
+        "timestamp": 1796200244361
+      }
+    ]
+  }
+}

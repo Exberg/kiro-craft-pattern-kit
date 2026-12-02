@@ -1,0 +1,13 @@
+{
+  "name": "kiro-papercut-kit",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r --no-sort test -- --run",
+    "smoke": "pnpm --filter @paper-cut-kit/core smoke"
+  }
+}

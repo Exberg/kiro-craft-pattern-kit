@@ -1,0 +1,30 @@
+{
+  "name": "@paper-cut-kit/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest",
+    "smoke": "pnpm build && tsx scripts/smoke.ts"
+  },
+  "dependencies": {
+    "clipper2-ts": "^2.0.1-20",
+    "pdf-lib": "^1.17.1"
+  },
+  "devDependencies": {
+    "fast-check": "^4.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}

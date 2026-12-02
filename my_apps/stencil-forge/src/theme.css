@@ -1,0 +1,26 @@
+:root { color-scheme: dark; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #ffd9a0;
+  background: #120a1c url('/scene-bg.svg') center / cover no-repeat fixed;
+}
+#app { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px; box-sizing: border-box; }
+.sf-stage { position: relative; width: min(90vmin, 800px); height: min(90vmin, 800px); }
+.sf-stage canvas { position: relative; z-index: 1; display: block; width: 100%; height: 100%; }
+.sf-glow { position: absolute; inset: -12%; z-index: 0; pointer-events: none; background: center / contain no-repeat; mix-blend-mode: screen; opacity: .55; animation: sf-flicker 1.7s ease-in-out infinite alternate; }
+@keyframes sf-flicker { from { opacity: .35; transform: scale(.98); } to { opacity: .7; transform: scale(1.02); } }
+.sf-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px; border: 1px solid #ff8c1a; border-radius: 12px; background: rgba(30, 14, 6, .85); }
+.sf-toolbar button { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; color: #ffd9a0; background: #2b1a0e; border: 1px solid #7a3d0a; border-radius: 8px; font: inherit; cursor: pointer; }
+.sf-toolbar button img { width: 28px; height: 28px; }
+.sf-toolbar button:hover:not(:disabled) { border-color: #ff8c1a; }
+.sf-toolbar button:disabled { opacity: .4; cursor: default; }
+.sf-toolbar button[aria-pressed='true'] { background: #7a3d0a; border-color: #ffb347; box-shadow: 0 0 8px #ff8c1a; }
+.sf-toolbar label { display: inline-flex; align-items: center; gap: 4px; }
+.sf-sep { width: 1px; align-self: stretch; background: #7a3d0a; }
+.sf-panel { max-width: min(90vmin, 800px); box-sizing: border-box; width: 100%; padding: 10px 14px; border: 1px solid #ff8c1a; border-radius: 12px; background: rgba(30, 14, 6, .9); }
+.sf-panel[hidden] { display: none; }
+.sf-panel h2 { margin: 0 0 6px; font-size: 1rem; color: #ffb347; }
+.sf-panel ul { margin: 0; padding-left: 18px; }
+.sf-panel .sf-fail { color: #ff7a6b; }
+.sf-panel .sf-pass { color: #9be28a; }

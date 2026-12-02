@@ -1,0 +1,1 @@
+{"schemaVersion":1,"sheet":{"w":200,"h":150},"presetName":"pumpkin","ops":[{"type":"gouge","lasso":[{"x":60,"y":40},{"x":140,"y":40},{"x":140,"y":110},{"x":60,"y":110}]},{"type":"blade","path":[{"x":20,"y":75},{"x":60,"y":75}],"halfWidths":[4,4]}]}

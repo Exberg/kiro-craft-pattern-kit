@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "paper-cut-kit": {
+      "command": "pnpm",
+      "args": ["--silent", "--filter", "@paper-cut-kit/mcp", "start"],
+      "disabled": false
+    }
+  }
+}
