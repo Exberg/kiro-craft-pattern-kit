@@ -41,6 +41,34 @@ describe('stroke processor', () => {
     expect(r.ok).toBe(false);
   });
 
+  const circle = (fromDeg: number, toDeg: number, r = 10): Pt[] => {
+    const pts: Pt[] = [];
+    for (let d = fromDeg; d <= toDeg; d += 5) {
+      pts.push({ x: r * Math.cos((d * Math.PI) / 180), y: r * Math.sin((d * Math.PI) / 180) });
+    }
+    return pts;
+  };
+  const ringArea = (r: Pt[]): number =>
+    Math.abs(r.reduce((s, p, i) => s + p.x * r[(i + 1) % r.length]!.y - r[(i + 1) % r.length]!.x * p.y, 0)) / 2;
+
+  it('closes a lasso that overshoots past its start and trims the tail', () => {
+    const r = closeStroke(circle(0, 450), 1);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(ringArea(r.value.outer)).toBeCloseTo(Math.PI * 100, -1);
+  });
+
+  it('closes a lasso whose tail crosses its head away from the start', () => {
+    // Starts outside the loop, loops around, and crosses the opening segment.
+    const pts: Pt[] = [{ x: -20, y: 0 }, ...circle(180, 520), { x: -14, y: -5 }];
+    const r = closeStroke(pts, 1);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(ringArea(r.value.outer)).toBeGreaterThan(250);
+  });
+
+  it('still rejects an open arc that never returns to its start', () => {
+    expect(closeStroke(circle(0, 270), 3).ok).toBe(false);
+  });
+
   it('resolves a figure-eight into two simple polygons under NonZero', () => {
     // Bowtie: edges cross at (10, 10); the two lobes wind in opposite directions.
     const eight: Pt[] = [

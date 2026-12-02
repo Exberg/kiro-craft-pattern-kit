@@ -19,7 +19,8 @@ body {
 .sf-toolbar label { display: inline-flex; align-items: center; gap: 4px; }
 .sf-sep { width: 1px; align-self: stretch; background: #7a3d0a; }
 .sf-panel { max-width: min(90vmin, 800px); box-sizing: border-box; width: 100%; padding: 10px 14px; border: 1px solid #ff8c1a; border-radius: 12px; background: rgba(30, 14, 6, .9); }
-.sf-panel[hidden] { display: none; }
+.sf-panel[hidden], .sf-message[hidden] { display: none; }
+.sf-message { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 3; padding: 8px 14px; border: 1px solid #ff8c1a; border-radius: 10px; background: rgba(30, 14, 6, .92); }
 .sf-panel h2 { margin: 0 0 6px; font-size: 1rem; color: #ffb347; }
 .sf-panel ul { margin: 0; padding-left: 18px; }
 .sf-panel .sf-fail { color: #ff7a6b; }

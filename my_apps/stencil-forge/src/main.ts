@@ -3,6 +3,7 @@ import { applyDrag } from './rotation';
 import { createInput } from './input';
 
 import { PUMPKIN_SHEET, rasterizeMask } from './mask';
+import { RAD60 } from './projection';
 import { createSession } from './session';
 import { MANIFEST, loadAssets } from './assets';
 import { createToolbar, type ViewSettings } from './toolbar';
@@ -27,6 +28,11 @@ async function init(app: HTMLElement): Promise<void> {
   canvas.height = 800;
   stage.appendChild(canvas);
   app.appendChild(stage);
+  const status = document.createElement('div');
+  status.className = 'sf-message';
+  status.setAttribute('role', 'status');
+  status.hidden = true;
+  app.appendChild(status);
 
   const renderer = createRenderer(canvas);
   if (renderer) {
@@ -39,12 +45,13 @@ async function init(app: HTMLElement): Promise<void> {
         const mask = rasterizeMask(design, PUMPKIN_SHEET, layers);
         if (mask) renderer.setMask(mask);
       },
-      // Sheet mm per CSS px at the pumpkin's centre: the sheet wraps 2π of longitude.
-      getMmPerPx: () => PUMPKIN_SHEET.w / (Math.PI * canvas.getBoundingClientRect().width),
+      // Sheet mm per CSS px at the pumpkin's centre: the sheet spans 2·RAD60 of longitude,
+      // and longitude changes by 2 / width radians per px there.
+      getMmPerPx: () => PUMPKIN_SHEET.w / (RAD60 * canvas.getBoundingClientRect().width),
       onChange: () => bar?.refresh(),
       onMessage: (m) => {
-        canvas.title = m ?? '';
-        if (m) console.info(m);
+        status.textContent = m ?? '';
+        status.hidden = !m;
       },
     });
     const start = performance.now();
