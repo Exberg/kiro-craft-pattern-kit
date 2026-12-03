@@ -30,28 +30,6 @@ importers:
         specifier: ^3.2.0
         version: 3.2.7(@types/node@20.19.43)(jsdom@26.1.0)(tsx@4.23.15)
 
-  my_apps/papel-picado:
-    dependencies:
-      '@paper-cut-kit/core':
-        specifier: workspace:*
-        version: link:../../kiro_papercut_kit/core
-      twgl.js:
-        specifier: ^5.5.4
-        version: 5.5.4
-    devDependencies:
-      jsdom:
-        specifier: ^26.0.0
-        version: 26.1.0
-      typescript:
-        specifier: ^5.9.0
-        version: 5.9.3
-      vite:
-        specifier: ^6.0.0
-        version: 6.4.6(@types/node@20.19.43)(tsx@4.23.15)
-      vitest:
-        specifier: ^3.2.0
-        version: 3.2.7(@types/node@20.19.43)(jsdom@26.1.0)(tsx@4.23.15)
-
   my_apps/paper-ghost-shop:
     dependencies:
       '@paper-cut-kit/core':
@@ -73,28 +51,6 @@ importers:
       vite:
         specifier: ^6.0.0
         version: 6.4.6(@types/node@20.19.43)(tsx@4.23.15)
-      vitest:
-        specifier: ^3.2.0
-        version: 3.2.7(@types/node@20.19.43)(jsdom@26.1.0)(tsx@4.23.15)
-
-  my_apps/stencil-forge:
-    dependencies:
-      '@paper-cut-kit/core':
-        specifier: workspace:*
-        version: link:../../kiro_papercut_kit/core
-      twgl.js:
-        specifier: ^5.5.4
-        version: 5.5.4
-    devDependencies:
-      jsdom:
-        specifier: ^26.0.0
-        version: 26.1.0
-      typescript:
-        specifier: ^5.9.0
-        version: 5.9.3
-      vite:
-        specifier: ^7.0.0
-        version: 7.3.8(@types/node@20.19.43)(tsx@4.23.15)
       vitest:
         specifier: ^3.2.0
         version: 3.2.7(@types/node@20.19.43)(jsdom@26.1.0)(tsx@4.23.15)
@@ -877,9 +833,6 @@ packages:
     resolution: {integrity: sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==}
     engines: {node: '>=18.0.0'}
     hasBin: true
-
-  twgl.js@5.5.4:
-    resolution: {integrity: sha512-6kFOmijOpmblTN9CCwOTCxK4lPg7rCyQjLuub6EMOlEp89Ex6yUcsMjsmH7andNPL2NE3XmHdqHeP5gVKKPhxw==}
 
   typescript@5.9.3:
     resolution: {integrity: sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==}
@@ -1680,8 +1633,6 @@ snapshots:
       esbuild: 0.28.2
     optionalDependencies:
       fsevents: 2.3.3
-
-  twgl.js@5.5.4: {}
 
   typescript@5.9.3: {}
 

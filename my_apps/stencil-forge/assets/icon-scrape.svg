@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <title>Scraper</title>
-  <path d="M10 54 L34 30" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/>
-  <path d="M30 22 L42 34 L54 22 L42 10 Z" fill="#d9d9d9" stroke="#5a5a5a" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M44 12 L52 20" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-  <path d="M14 60 Q22 56 30 60 Q38 64 46 60" fill="none" stroke="#ffb347" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 4"/>
-</svg>
