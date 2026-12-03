@@ -189,3 +189,17 @@ export function cutRegionThroughFold(state: FoldState, region: Design): Design {
   }
   return acc;
 }
+
+/**
+ * What the folded stack looks like from above, in folded-view coordinates: the union
+ * over layers of the layer's transform applied to `design`, clipped to the layer's coverage.
+ */
+export function foldedView(state: FoldState, design: Design): Design {
+  let acc: Design = [];
+  for (const layer of state.layers) {
+    const clipped = engine.intersect(mapDesign(layer.transform, design), [layer.coverage]);
+    if (clipped.length === 0) continue;
+    acc = engine.union(acc, clipped);
+  }
+  return acc;
+}

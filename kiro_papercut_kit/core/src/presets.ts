@@ -11,7 +11,7 @@ export interface MaterialPreset {
 
 export type PresetName = 'paper' | 'cardstock' | 'pumpkin';
 
-/** Built-in presets. Values must match .kiro/steering/craft-rules.md. */
+/** Built-in presets. */
 export const PRESETS: Record<PresetName, MaterialPreset> = {
   paper: {
     name: 'paper',

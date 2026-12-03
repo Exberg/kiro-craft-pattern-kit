@@ -1,0 +1,610 @@
+/* Paper Ghost Shop UI styles.
+   Slice values are measured from the files in assets/, in SOURCE pixels:
+     ui-panel.webp  722 x 722  corner ornaments reach ~120 px
+     ui-button.webp 842 x 364  bevelled corners reach ~100 px
+     ui-ribbon.webp 926 x 260  curled tails end ~190 px from each side
+     ui-bubble.webp 740 x 415  corners ~60 px; bottom 90 px holds the outline and tail
+   The *-scale values shrink the drawn border so it fits a game UI. */
+
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url('/fonts/PixelifySans.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* palette */
+  --ink: #2b2238;
+  --night: #15101f;
+  --cream: #f6edd8;
+  --gold: #d9a441;
+  --purple: #4b2468;
+  --candle: #f2a03d;
+  --ghost-cyan: #6fd6e0;
+  --blood: #c0392b;
+  --violet: #8e5cc4;
+  --leaf: #5fae4e;
+
+  --font-display: 'Pixelify Sans', monospace;
+
+  /* 9-slice values (source px) */
+  --panel-slice: 120;
+  --button-slice: 100;
+  --ribbon-slice: 190;
+  --bubble-slice-top: 60;
+  --bubble-slice-side: 60;
+  --bubble-slice-bottom: 90;
+
+  /* drawn border = slice * scale */
+  --panel-scale: 0.3;
+  --button-scale: 0.3;
+  --ribbon-scale: 0.35;
+  --bubble-scale: 0.45;
+
+  --press: 4px;
+}
+
+img,
+canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--ink);
+  font-family: var(--font-display);
+}
+
+/* ---------- panel ---------- */
+.panel {
+  box-sizing: border-box;
+  border-style: solid;
+  border-width: calc(var(--panel-slice) * var(--panel-scale) * 1px);
+  border-image-source: url('/ui-panel.webp');
+  border-image-slice: var(--panel-slice) fill;
+  border-image-repeat: stretch;
+  background: none;
+  image-rendering: pixelated;
+  color: var(--ink);
+}
+
+/* ---------- button ---------- */
+.button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-width: 4em;
+  padding: 0 0.5em;
+  border-style: solid;
+  border-width: calc(var(--button-slice) * var(--button-scale) * 1px);
+  border-image-source: url('/ui-button.webp');
+  border-image-slice: var(--button-slice) fill;
+  border-image-repeat: stretch;
+  background: none;
+  font: 700 1.25rem var(--font-display);
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  filter: drop-shadow(0 var(--press) 0 var(--ink));
+  transform: translateY(0);
+  image-rendering: pixelated;
+}
+.button:active,
+.button.is-pressed {
+  transform: translateY(var(--press));
+  filter: none;
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---------- ribbon ---------- */
+.ribbon {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-style: solid;
+  border-width: 0 calc(var(--ribbon-slice) * var(--ribbon-scale) * 1px);
+  border-image-source: url('/ui-ribbon.webp');
+  border-image-slice: 0 var(--ribbon-slice) fill;
+  border-image-repeat: stretch;
+  background: none;
+  font: 700 1.75rem var(--font-display);
+  color: var(--cream);
+  text-align: center;
+  image-rendering: pixelated;
+}
+
+/* ---------- speech bubble ---------- */
+.bubble {
+  box-sizing: border-box;
+  border-style: solid;
+  border-width:
+    calc(var(--bubble-slice-top) * var(--bubble-scale) * 1px)
+    calc(var(--bubble-slice-side) * var(--bubble-scale) * 1px)
+    calc(var(--bubble-slice-bottom) * var(--bubble-scale) * 1px);
+  border-image-source: url('/ui-bubble.webp');
+  border-image-slice: var(--bubble-slice-top) var(--bubble-slice-side) var(--bubble-slice-bottom) fill;
+  border-image-repeat: stretch;
+  background: none;
+  font: 400 1.1rem var(--font-display);
+  color: var(--ink);
+  image-rendering: pixelated;
+}
+
+/* ---------- tool slot ---------- */
+.tool-slot {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  padding: 0.25rem;
+  background: var(--cream);
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  box-shadow: 0 var(--press) 0 var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tool-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.tool-slot:active {
+  transform: translateY(var(--press));
+  box-shadow: none;
+}
+.tool-slot.is-active {
+  background: var(--candle);
+  border-color: var(--gold);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 var(--press) 0 3px var(--ink);
+}
+.tool-slot.is-active:active {
+  box-shadow: 0 0 0 3px var(--ink);
+}
+
+/* ---------- tutorial highlight ---------- */
+.is-highlighted {
+  outline: 4px solid var(--ghost-cyan);
+  outline-offset: 4px;
+  animation: highlight-pulse 0.9s steps(2, jump-none) infinite;
+}
+@keyframes highlight-pulse {
+  from {
+    outline-color: var(--ghost-cyan);
+  }
+  to {
+    outline-color: var(--cream);
+  }
+}
+/* ---------- screens (shared) ---------- */
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--night);
+}
+.stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  font-size: min(1.6vw, 2.8vh);
+}
+/* ---------- title ---------- */
+.title-ribbon {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  width: 62%;
+  height: 16%;
+  font-size: 2.4em;
+  white-space: nowrap;
+}
+.title-ghost {
+  position: absolute;
+  left: 50%;
+  top: 28%;
+  height: 42%;
+  transform: translateX(-50%);
+}
+.title-enter {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  transform: translateX(-50%);
+  font-size: 2.2em;
+  height: 14%;
+  min-width: 14em;
+}
+.title-enter:active {
+  transform: translateX(-50%) translateY(var(--press));
+}
+.title-wall {
+  position: absolute;
+  right: 3%;
+  bottom: 3%;
+}
+/* ---------- night map ---------- */
+.night-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 11%;
+  padding: 0;
+  cursor: pointer;
+  font: 700 1em var(--font-display);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.night-node.is-locked {
+  cursor: default;
+}
+.night-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+.night-label {
+  padding: 0.1em 0;
+}
+.night-lock {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 40%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.served-counter {
+  position: absolute;
+  left: 3%;
+  top: 3%;
+  padding: 0.3em 0.9em;
+  font-size: 1.6em;
+  font-weight: 700;
+}
+.map-player {
+  position: absolute;
+  left: 3%;
+  bottom: 3%;
+  height: 22%;
+}
+.map-wall {
+  position: absolute;
+  right: 3%;
+  bottom: 3%;
+}
+/* ---------- ghost wall ---------- */
+.wall-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.wall-ribbon {
+  position: absolute;
+  top: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  width: 56%;
+  height: 11%;
+  font-size: 2em;
+}
+.wall-back {
+  position: absolute;
+  right: 3%;
+  bottom: 3%;
+  font-size: 1.6em;
+}
+.you-tag {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 0.1em 0.5em;
+  background: var(--candle);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  font-weight: 700;
+  pointer-events: none;
+}
+.you-tag[hidden] {
+  display: none;
+}
+
+/* ---------- draw yourself ---------- */
+.draw-ribbon {
+  position: absolute;
+  top: 2%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  width: 60%;
+  height: 11%;
+  font-size: 1.8em;
+  white-space: nowrap;
+}
+.draw-canvas {
+  position: absolute;
+  left: 50%;
+  top: 15%;
+  height: 80%;
+  transform: translateX(-50%);
+  touch-action: none;
+  cursor: crosshair;
+  image-rendering: pixelated;
+}
+.draw-tools {
+  position: absolute;
+  left: 6%;
+  top: 22%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2em;
+}
+.tool-button {
+  width: 5em;
+  height: 5em;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tool-button img {
+  width: 70%;
+  height: 70%;
+  image-rendering: pixelated;
+}
+.tool-button.is-selected {
+  outline: 4px solid var(--candle);
+}
+.draw-swatches {
+  position: absolute;
+  left: 4%;
+  bottom: 8%;
+  width: 18%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8em;
+}
+.swatch {
+  aspect-ratio: 1;
+  border: 4px solid var(--ink);
+  padding: 0;
+  cursor: pointer;
+}
+.swatch.is-selected {
+  outline: 4px solid var(--candle);
+}
+.draw-summon {
+  position: absolute;
+  right: 6%;
+  bottom: 8%;
+  font-size: 2em;
+  min-width: 8em;
+}
+/* ---------- fold intro ---------- */
+.intro-sheet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.intro-guide {
+  position: absolute;
+  right: 6%;
+  bottom: 4%;
+  height: 34%;
+}
+.intro-bubble {
+  position: absolute;
+  right: 4%;
+  top: 8%;
+  width: 36%;
+  padding: 0.4em 0.6em;
+  font-size: 1em;
+}
+.intro-fold-name {
+  display: block;
+  font-size: 1.4em;
+  margin-bottom: 0.3em;
+}
+.intro-note {
+  margin: 0;
+  line-height: 1.3;
+}
+.intro-hint {
+  margin: 0.6em 0 0;
+  font-weight: 700;
+  text-align: right;
+}
+.intro-hint[hidden] {
+  display: none;
+}
+
+/* ---------- order screen ---------- */
+.order-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: [rail] auto [main] 1fr [candles] 11%;
+  grid-template-rows: [card] auto [sheet] 1fr [footer] auto;
+  grid-template-areas:
+    'card card candles'
+    'rail sheet candles'
+    'rail footer candles';
+  gap: 0.6em;
+  padding: 0.8em;
+  box-sizing: border-box;
+}
+.order-card {
+  grid-area: card;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding: 0.2em 0.6em;
+  height: 20vh;
+  max-height: 22%;
+  justify-self: start;
+}
+.order-customer {
+  height: 100%;
+  width: auto;
+}
+.order-thumb {
+  height: 90%;
+  width: auto;
+  aspect-ratio: 4 / 3;
+}
+.order-label {
+  font-weight: 700;
+  font-size: 1.3em;
+}
+.order-rail {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1em;
+}
+.order-sheet {
+  grid-area: sheet;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  touch-action: none;
+  cursor: crosshair;
+}
+.order-footer {
+  grid-area: footer;
+  display: flex;
+  justify-content: center;
+}
+.order-serve {
+  font-size: 1.8em;
+  min-width: 7em;
+}
+.order-serve-icon {
+  height: 1.2em;
+  width: auto;
+}
+.order-candles {
+  grid-area: candles;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.request-bubble,
+.guide-bubble {
+  position: absolute;
+  padding: 0.4em 0.6em;
+  max-width: 34%;
+  z-index: 2;
+}
+.request-bubble {
+  left: 36%;
+  top: 4%;
+}
+.guide-bubble {
+  left: 30%;
+  bottom: 14%;
+  cursor: pointer;
+}
+.request-bubble[hidden],
+.guide-bubble[hidden] {
+  display: none;
+}
+
+/* ---------- result, timeout, night cleared ---------- */
+.result-ribbon,
+.cleared-ribbon,
+.timeout-ribbon {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  width: 56%;
+  height: 15%;
+  font-size: 2.2em;
+  white-space: nowrap;
+}
+.result-cut {
+  position: absolute;
+  left: 8%;
+  top: 28%;
+  width: 36%;
+  image-rendering: auto;
+}
+.result-ghost {
+  position: absolute;
+  left: 52%;
+  top: 28%;
+  height: 36%;
+  image-rendering: pixelated;
+}
+.result-bubble {
+  position: absolute;
+  left: 68%;
+  top: 28%;
+  width: 26%;
+  padding: 0.4em 0.6em;
+}
+.result-score {
+  position: absolute;
+  left: 50%;
+  bottom: 25%;
+  transform: translateX(-50%);
+  padding: 0.4em 1.4em;
+  font: 700 2.4em var(--font-display);
+  color: var(--ink);
+}
+.result-button,
+.cleared-button,
+.timeout-button {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  transform: translateX(-50%);
+  font-size: 1.8em;
+}
+.timeout-stage {
+  background: #000;
+}
+.timeout-ribbon {
+  top: 35%;
+}
+.timeout-button {
+  bottom: 30%;
+}
+.cleared-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
+}

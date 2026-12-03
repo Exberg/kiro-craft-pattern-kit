@@ -52,6 +52,31 @@ importers:
         specifier: ^3.2.0
         version: 3.2.7(@types/node@20.19.43)(jsdom@26.1.0)(tsx@4.23.15)
 
+  my_apps/paper-ghost-shop:
+    dependencies:
+      '@paper-cut-kit/core':
+        specifier: workspace:*
+        version: link:../../kiro_papercut_kit/core
+    devDependencies:
+      fast-check:
+        specifier: ^4.0.0
+        version: 4.11.0
+      jsdom:
+        specifier: ^26.0.0
+        version: 26.1.0
+      tsx:
+        specifier: ^4.19.0
+        version: 4.23.15
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+      vite:
+        specifier: ^6.0.0
+        version: 6.4.6(@types/node@20.19.43)(tsx@4.23.15)
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/node@20.19.43)(jsdom@26.1.0)(tsx@4.23.15)
+
   my_apps/stencil-forge:
     dependencies:
       '@paper-cut-kit/core':
