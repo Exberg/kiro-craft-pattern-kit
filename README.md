@@ -26,16 +26,11 @@ Progress is saved in the browser's local storage.
 Requires Node.js 20+ and pnpm 9+.
 
 ```sh
-./setup.sh                         # or setup.bat on Windows: install, build, smoke test
-pnpm --filter paper-ghost-shop dev # start the game
-```
-
-Other commands, from the repository root:
-
-```sh
-pnpm build   # build the engine and the game (static site in my_apps/paper-ghost-shop/dist)
-pnpm test    # run every Vitest suite once
-pnpm smoke   # build the engine and run its smoke script
+pnpm install
+pnpm dev         # start the game
+pnpm build       # static site in dist/
+pnpm test        # run the engine and game tests once
+pnpm typecheck   # type-check the game and its tests
 ```
 
 The game ships without sound files. Every sound falls back to silence, so it plays without them.
@@ -43,25 +38,28 @@ The game ships without sound files. Every sound falls back to silence, so it pla
 ## Repository layout
 
 ```
-kiro_papercut_kit/core/   @paper-cut-kit/core: the geometry engine (pure TypeScript, no DOM)
-my_apps/paper-ghost-shop/ the game (Vite, vanilla TypeScript, Canvas 2D)
-.kiro/specs/              the Kiro specs for the engine and the game
-xmedia/                   README images
+src/           the game (Vite, vanilla TypeScript, Canvas 2D)
+src/core/      the geometry engine (pure TypeScript, no DOM)
+src/targets/   the 9 target patterns, as SVG in sheet millimetres
+test/          game tests
+test/core/     engine tests
+assets/        images and font, served from the site root
+scripts/       generators for src/targets/ and the night skins
+.kiro/specs/   the Kiro specs for the engine and the game
+xmedia/        README images
 ```
+
+To regenerate the targets or the night skins, run `pnpm exec tsx scripts/make-targets.ts` or `pnpm exec tsx scripts/make-night-skins.ts`.
 
 ## The engine
 
-`@paper-cut-kit/core` does all the geometry. The game imports it only through the package entry point, and keeps rendering, input, sound, and game state in app code.
+`src/core` does all the geometry. The game keeps rendering, input, sound, and game state in its own code and calls the engine through `src/core/index.ts`. `test/core/boundary.test.ts` checks that the engine uses no browser APIs and imports nothing from the game.
 
 - **Cutting:** freehand strokes are smoothed and turned into cut polygons (`processStroke`, `closeStroke`, `applyBlade`, `applyGouge`). Pieces that no longer touch the sheet edge fall out.
 - **Folding:** `foldLinesFor` returns the fold lines for half, quarter, and eighth folds. `applyFold` and `foldedView` cut through every layer and show the folded stack.
 - **Replay:** every design is an operation log. `replay` rebuilds it, so the player's cuts and each target pattern go through the same code path.
 - **Scoring:** `matchScore` compares the region removed by the player with the region removed by the target (intersection over union, 0 to 1).
 - **Export:** cut designs convert to SVG, and `toPatternPdf` tiles them across A4 or Letter pages at real scale.
-
-## Create your own app
-
-Add a folder under `my_apps/` with a `package.json` that depends on `"@paper-cut-kit/core": "workspace:*"`, then run `pnpm install`. The workspace picks up every folder in `my_apps/`. Use `my_apps/paper-ghost-shop` as a reference for the Vite setup.
 
 ## Built with Kiro
 
@@ -74,4 +72,4 @@ Each task ends with a check that proves it is done. Correctness properties from 
 
 ## License
 
-MIT. See [LICENSE](LICENSE). The Pixelify Sans font is under the SIL Open Font License (`my_apps/paper-ghost-shop/assets/fonts/OFL.txt`).
+MIT. See [LICENSE](LICENSE). The Pixelify Sans font is under the SIL Open Font License (`assets/fonts/OFL.txt`).
