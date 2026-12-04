@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "paths": { "@paper-cut-kit/core": ["../../src/core/index.ts"] }
+  },
+  "include": ["src", "test", "vite.config.ts"]
+}

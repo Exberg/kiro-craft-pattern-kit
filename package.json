@@ -16,9 +16,11 @@
   },
   "dependencies": {
     "clipper2-ts": "^2.0.1-20",
-    "pdf-lib": "^1.17.1"
+    "pdf-lib": "^1.17.1",
+    "twgl.js": "^5.5.4"
   },
   "devDependencies": {
+    "@types/node": "22",
     "fast-check": "^4.0.0",
     "jsdom": "^26.0.0",
     "tsx": "^4.19.0",
