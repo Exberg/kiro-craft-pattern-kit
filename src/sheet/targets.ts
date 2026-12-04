@@ -7,8 +7,8 @@ import {
   type Design,
   type Operation,
   type Result,
-} from '../core';
-import type { OrderDef } from '../stages';
+} from '../core/index.js';
+import type { OrderDef } from '../stages.js';
 
 const PATH_D = /<path\b[^>]*?\sd\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
 

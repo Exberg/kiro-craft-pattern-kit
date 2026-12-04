@@ -1,13 +1,13 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { orderMatchScore, parse, pressureToHalfWidths, PRESETS, removedRegion, SCHEMA_VERSION } from '../src/core';
-import { prepareOrderReplay, type RankableCut } from '../src/sheet/order-replay';
-import { parseTargetSvg, unfoldTarget } from '../src/sheet/targets';
-import { findOrder, isOrderId, ORDER_IDS, orderDifficulty, targetFilename, type OrderId } from '../src/stages';
-import type { ScoreSubmission } from '../src/leaderboard/types';
-import { createLeaderboardStore } from './leaderboard-store';
-import { SKIN_SIZE } from '../src/ghost/skin';
+import { orderMatchScore, parse, pressureToHalfWidths, PRESETS, removedRegion, SCHEMA_VERSION } from '../src/core/index.js';
+import { prepareOrderReplay, type RankableCut } from '../src/sheet/order-replay.js';
+import { parseTargetSvg, unfoldTarget } from '../src/sheet/targets.js';
+import { findOrder, isOrderId, ORDER_IDS, orderDifficulty, targetFilename, type OrderId } from '../src/stages.js';
+import type { ScoreSubmission } from '../src/leaderboard/types.js';
+import { createLeaderboardStore } from './leaderboard-store.js';
+import { SKIN_SIZE } from '../src/ghost/skin.js';
 
 const MAX_BODY_BYTES = 160_000;
 const MAX_OPERATIONS = 160;

@@ -1,5 +1,5 @@
-import { foldLinesFor, replay, SCHEMA_VERSION, type Operation } from '../core';
-import type { OrderDef } from '../stages';
+import { foldLinesFor, replay, SCHEMA_VERSION, type Operation } from '../core/index.js';
+import type { OrderDef } from '../stages.js';
 
 export type RankableCut = Extract<Operation, { type: 'blade' | 'gouge' }>;
 

@@ -1,6 +1,6 @@
-import type { Design } from '../core/types';
-import type { RankableCut } from '../sheet/order-replay';
-import type { OrderId } from '../stages';
+import type { Design } from '../core/types.js';
+import type { RankableCut } from '../sheet/order-replay.js';
+import type { OrderId } from '../stages.js';
 
 export const RANKING_VERSION = 1;
 export type Board = OrderId | 'overall';

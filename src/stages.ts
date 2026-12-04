@@ -1,5 +1,5 @@
-import type { FoldKind, SheetBox } from './core';
-import type { GuestStyle } from './ghost/guests';
+import type { FoldKind, SheetBox } from './core/index.js';
+import type { GuestStyle } from './ghost/guests.js';
 
 export type NightId = 1 | 2 | 3;
 export type OrderId = `${NightId}-${1 | 2 | 3}`;

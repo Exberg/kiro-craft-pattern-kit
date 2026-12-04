@@ -1,5 +1,5 @@
-import { RANKING_VERSION, type Board, type RankedArtwork, type Ranking, type WallGhostProfile } from '../src/leaderboard/types';
-import { ORDER_IDS } from '../src/stages';
+import { RANKING_VERSION, type Board, type RankedArtwork, type Ranking, type WallGhostProfile } from '../src/leaderboard/types.js';
+import { ORDER_IDS } from '../src/stages.js';
 
 export type Query = (statement: string, params: unknown[]) => Promise<unknown[]>;
 
