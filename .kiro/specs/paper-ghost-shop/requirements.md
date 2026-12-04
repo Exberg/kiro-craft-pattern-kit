@@ -288,7 +288,7 @@ Faces by situation:
 - **Target_Pattern**: The cut region the Customer wants. It is authored as an SVG path in Folded_Sheet coordinates and unfolded by the Core_Library.
 - **Player_Cut**: Everything removed from the unfolded sheet by the player's strokes, including pieces that fell out.
 - **Match_Score**: The area of the intersection of Player_Cut and the unfolded Target_Pattern divided by the area of their union, as a percentage.
-- **Pass_Score**: 45% on Night 1, 50% on Night 2, and 55% on Night 3.
+- **Pass_Score**: 40% on Night 1, 45% on Night 2, and 50% on Night 3. The first Order of Night 1 uses 35%.
 - **Candle_Column**: The column of 5 candles on the right side of the Order screen that shows the remaining time.
 - **Stage_Data**: The data file that lists Nights, Orders, sheets, Fold_Types, Target_Pattern files, Customers, candle times, and dialogue.
 - **Asset_Manifest**: The list of asset files the Game loads, with the fallback for each.

@@ -78,15 +78,15 @@ describe('screen state machine', () => {
     expect(s.progress.tutorialDone).toBe(true);
   });
 
-  it.each([['1-1', 0.45], ['2-1', 0.5], ['3-1', 0.55]] as const)('serves order %s at its pass mark', (order, score) => {
+  it.each([['1-1', 0.35], ['1-3', 0.4], ['2-1', 0.45], ['3-1', 0.5]] as const)('serves order %s at its pass mark', (order, score) => {
     const s = reduce(at({ name: 'order', order, tutorialStep: null }), { type: 'serve', score });
     expect(s.screen).toEqual({ name: 'result', order, score, passed: true });
     expect(s.progress.served).toEqual([order]);
   });
 
   it('failed serve does not add to served; retry returns to the same Order', () => {
-    const s = reduce(at({ name: 'order', order: '1-2', tutorialStep: null }), { type: 'serve', score: 0.44 });
-    expect(s.screen).toEqual({ name: 'result', order: '1-2', score: 0.44, passed: false });
+    const s = reduce(at({ name: 'order', order: '1-2', tutorialStep: null }), { type: 'serve', score: 0.39 });
+    expect(s.screen).toEqual({ name: 'result', order: '1-2', score: 0.39, passed: false });
     expect(s.progress.served).toEqual([]);
     expect(reduce(s, { type: 'retry' }).screen).toEqual({ name: 'order', order: '1-2', tutorialStep: null });
     expect(reduce(s, { type: 'next' })).toBe(s);

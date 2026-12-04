@@ -236,7 +236,7 @@ Transitions:
 | map | pick-night (unlocked) | fold-intro if the Order's kind is unseen, else order |
 | fold-intro | intro-done | order. The kind is added to `seenFolds`. |
 | order | tutorial-next | the next step, or `tutorialStep: null` after the last step |
-| order | serve | result. `passed` is `score >= orderDifficulty(order).passScore` (0.45, 0.5, or 0.55 by Night). A pass adds the Order to `served`. |
+| order | serve | result. `passed` is `score >= orderDifficulty(order).passScore` (0.4, 0.45, or 0.5 by Night, and 0.35 for Order 1-1). A pass adds the Order to `served`. |
 | order | candles-out | timeout |
 | result (passed) | next | the next Order (through fold-intro if its kind is unseen), or night-cleared after Order 3 |
 | result (failed), timeout | retry | order, same Order, `tutorialStep: null` |
@@ -480,7 +480,7 @@ Each step is `{ target: ElementKey; text: string }`, in the order Requirement 12
 | 5 | Gouge | "Draw a loop to punch a hole. The middle falls out." |
 | 6 | Peek | "Hold this to peek at the unfolded paper." |
 | 7 | Candles | "When the last candle dies, so do your chances." |
-| 8 | Serve | "Hand it over when it looks right. 45% will do." The number comes from Order 1-1's Pass_Score. |
+| 8 | Serve | "Hand it over when it looks right. 35% will do." The number comes from Order 1-1's Pass_Score. |
 
 ## Correctness Properties
 

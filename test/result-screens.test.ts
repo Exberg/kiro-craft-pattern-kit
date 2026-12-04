@@ -34,9 +34,9 @@ describe('result, timeout and night cleared screens', () => {
   });
 
   it('shows ORDER SERVED and NEXT at the first night pass mark', () => {
-    const s = createResultScreen(makeCtx(), '1-1', 0.45);
+    const s = createResultScreen(makeCtx(), '1-1', 0.35);
     expect(s.el.querySelector('.result-ribbon')!.textContent).toBe('ORDER SERVED');
-    expect(s.el.querySelector('.result-score')!.textContent).toBe('45%');
+    expect(s.el.querySelector('.result-score')!.textContent).toBe('35%');
     expect(s.el.querySelector('.result-compare')).toBeNull();
     const b = s.el.querySelector<HTMLButtonElement>('.result-button')!;
     expect(b.textContent).toBe('NEXT');
@@ -45,9 +45,9 @@ describe('result, timeout and night cleared screens', () => {
   });
 
   it('shows NOT QUITE and RETRY below the first night pass mark', () => {
-    const s = createResultScreen(makeCtx(), '1-1', 0.44);
+    const s = createResultScreen(makeCtx(), '1-1', 0.34);
     expect(s.el.querySelector('.result-ribbon')!.textContent).toBe('NOT QUITE');
-    expect(s.el.querySelector('.result-score')!.textContent).toBe('44%');
+    expect(s.el.querySelector('.result-score')!.textContent).toBe('34%');
     expect([...s.el.querySelectorAll('.result-compare figcaption')].map((caption) => caption.textContent))
       .toEqual(['Target pattern', 'Your cut']);
     const previews = [...s.el.querySelectorAll<HTMLCanvasElement>('.result-compare canvas')];

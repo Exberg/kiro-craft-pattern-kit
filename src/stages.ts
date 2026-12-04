@@ -4,15 +4,25 @@ import type { GuestStyle } from './ghost/guests.js';
 export type NightId = 1 | 2 | 3;
 export type OrderId = `${NightId}-${1 | 2 | 3}`;
 
-export function orderDifficulty(id: OrderId) {
-  return DIFFICULTY_BY_NIGHT[id[0] as `${NightId}`];
+export interface Difficulty {
+  passScore: number;
+  cutToleranceMm: number;
 }
 
-const DIFFICULTY_BY_NIGHT = {
-  1: { passScore: 0.45, cutToleranceMm: 9 },
-  2: { passScore: 0.5, cutToleranceMm: 7 },
-  3: { passScore: 0.55, cutToleranceMm: 6 },
-} as const;
+export function orderDifficulty(id: OrderId): Difficulty {
+  return { ...DIFFICULTY_BY_NIGHT[id[0] as `${NightId}`], ...DIFFICULTY_BY_ORDER[id] };
+}
+
+const DIFFICULTY_BY_NIGHT: Record<`${NightId}`, Difficulty> = {
+  1: { passScore: 0.4, cutToleranceMm: 9 },
+  2: { passScore: 0.45, cutToleranceMm: 7 },
+  3: { passScore: 0.5, cutToleranceMm: 6 },
+};
+
+/** Per-Order overrides. The first paper has the most small holes and doubles as the tutorial. */
+const DIFFICULTY_BY_ORDER: Partial<Record<OrderId, Partial<Difficulty>>> = {
+  '1-1': { passScore: 0.35 },
+};
 
 export interface OrderDef {
   id: OrderId;

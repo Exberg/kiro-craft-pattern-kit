@@ -11,7 +11,7 @@ You died, and the afterlife put you to work in a small paper shop that opens at 
 1. **Draw yourself.** You're a ghost now. Paint your skin on a 64 × 64 pixel grid over the Kiro ghost shape. Your ghost appears on your Ghost Wall, where you can choose to share it with other players.
 2. **Take an order.** Each customer shows the pattern they want, unfolded. The sheet arrives already folded. The first time a night uses a new fold, the sheet folds itself on screen so you see how the real craft is done.
 3. **Cut.** The Blade cuts along your stroke through every layer. The Gouge removes the area inside a loop you draw. Undo removes your last cut, and holding Peek shows the sheet unfolded.
-4. **Serve.** The game unfolds your sheet and scores it against the target. The pass marks are 45%, 50%, and 55% across the three nights. Below the pass mark, or if the candles run out, you retry the same order.
+4. **Serve.** The game unfolds your sheet and scores it against the target. The pass marks are 40%, 45%, and 50% across the three nights, and 35% for the first order of Night 1. Below the pass mark, or if the candles run out, you retry the same order.
 
 | Night | Tradition | Sheet | Folds | Orders |
 | --- | --- | --- | --- | --- |
