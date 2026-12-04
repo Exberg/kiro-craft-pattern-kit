@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createOrderSession } from '../src/sheet/order-session';
+import { targetSvg } from '../src/sheet/target-assets';
 import { parseTargetSvg, unfoldTarget } from '../src/sheet/targets';
 import { NIGHTS } from '../src/stages';
 
 describe('gouge with sharp corners', () => {
   it('a hand-traced star-point wedge that returns to its start removes the wedge (Order 3-2)', () => {
     const order = NIGHTS[2].orders[1];
-    const parsed = parseTargetSvg(order.target);
+    const parsed = parseTargetSvg(targetSvg(order.id));
     if (!parsed.ok) throw new Error(parsed.error);
     const session = createOrderSession(order, unfoldTarget(order, parsed.value));
     const ring = [[100, 175], [100, 100], [153.033, 153.033], [112.246, 129.564]] as const;

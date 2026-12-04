@@ -1,5 +1,5 @@
 /** Paper drawing: a Design filled with the tint, then the paper grain in multiply, clipped to the cut shape. */
-import { designToPathData, type Design } from '../core';
+import { designToPathData, type Design, type SheetBox } from '../core';
 
 export interface SheetFit {
   scale: number;
@@ -45,4 +45,19 @@ export function drawPaper(
     }
   }
   ctx.restore();
+}
+
+export function drawPatternPreview(
+  canvas: HTMLCanvasElement,
+  design: Design,
+  sheet: SheetBox,
+  tint: string,
+  grain: HTMLImageElement | null,
+): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx || typeof Path2D === 'undefined') return;
+  const { width, height } = canvas;
+  const scale = Math.min(width / sheet.w, height / sheet.h) * 0.95;
+  ctx.clearRect(0, 0, width, height);
+  drawPaper(ctx, design, { scale, ox: (width - sheet.w * scale) / 2, oy: (height - sheet.h * scale) / 2 }, tint, grain);
 }

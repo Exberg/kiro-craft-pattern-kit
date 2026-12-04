@@ -1,25 +1,25 @@
 import type { FoldKind, SheetBox } from './core';
 import type { GuestStyle } from './ghost/guests';
-import t11 from './targets/target-1-1.svg?raw';
-import t12 from './targets/target-1-2.svg?raw';
-import t13 from './targets/target-1-3.svg?raw';
-import t21 from './targets/target-2-1.svg?raw';
-import t22 from './targets/target-2-2.svg?raw';
-import t23 from './targets/target-2-3.svg?raw';
-import t31 from './targets/target-3-1.svg?raw';
-import t32 from './targets/target-3-2.svg?raw';
-import t33 from './targets/target-3-3.svg?raw';
 
 export type NightId = 1 | 2 | 3;
 export type OrderId = `${NightId}-${1 | 2 | 3}`;
+
+export function orderDifficulty(id: OrderId) {
+  return DIFFICULTY_BY_NIGHT[id[0] as `${NightId}`];
+}
+
+const DIFFICULTY_BY_NIGHT = {
+  1: { passScore: 0.45, cutToleranceMm: 9 },
+  2: { passScore: 0.5, cutToleranceMm: 7 },
+  3: { passScore: 0.55, cutToleranceMm: 6 },
+} as const;
 
 export interface OrderDef {
   id: OrderId;
   /** Sheet size in mm. */
   sheet: SheetBox;
   kind: FoldKind;
-  /** Raw SVG text, imported with ?raw. */
-  target: string;
+  title: string;
   candleSeconds: number;
   hueShiftDeg: number;
   tint?: string;
@@ -60,34 +60,34 @@ export const NIGHTS: [NightDef, NightDef, NightDef] = [
         id: '1-1',
         sheet: RECT,
         kind: 'half',
-        target: t11,
-        candleSeconds: 120,
+        title: 'Calavera',
+        candleSeconds: 180,
         hueShiftDeg: 0,
         request: 'A calavera, please. I had one on my door for years. Hehe.',
         served: 'My grin is back! Rest well, paper friend.',
-        failed: 'That skull looks like a potato. Try again.',
-      },
-      {
-        id: '1-2',
-        sheet: RECT,
-        kind: 'half',
-        target: t12,
-        candleSeconds: 100,
-        hueShiftDeg: 40,
-        request: 'Marigolds, to light the way home. Make them petal-y.',
-        served: 'Smells like home. Almost.',
-        failed: 'These petals are wilting. Again!',
+        failed: 'Start with the eyes, nose, and teeth. Add the border once the face takes shape.',
       },
       {
         id: '1-3',
         sheet: RECT,
         kind: 'half',
-        target: t13,
-        candleSeconds: 90,
+        title: 'Cross',
+        candleSeconds: 135,
         hueShiftDeg: -40,
         request: 'A cross for the altar. Keep the edges neat, mortal. Er, fellow ghost.',
         served: 'Perfect. I can finally float on.',
-        failed: 'Crooked! Even I can see that.',
+        failed: 'Cut the cross first, then add the small shapes around it.',
+      },
+      {
+        id: '1-2',
+        sheet: RECT,
+        kind: 'half',
+        title: 'Marigold',
+        candleSeconds: 150,
+        hueShiftDeg: 40,
+        request: 'Marigolds, to light the way home. Make them petal-y.',
+        served: 'Smells like home. Almost.',
+        failed: 'Try the large petals first. Use the target to space them out.',
       },
     ],
   },
@@ -102,8 +102,8 @@ export const NIGHTS: [NightDef, NightDef, NightDef] = [
         id: '2-1',
         sheet: SQUARE,
         kind: 'half',
-        target: t21,
-        candleSeconds: 100,
+        title: 'Bat',
+        candleSeconds: 135,
         hueShiftDeg: 0,
         request: 'A bat for my window. Wings wide, please. Ooooh.',
         served: 'Flap flap! Thank you.',
@@ -113,8 +113,8 @@ export const NIGHTS: [NightDef, NightDef, NightDef] = [
         id: '2-2',
         sheet: SQUARE,
         kind: 'half',
-        target: t22,
-        candleSeconds: 90,
+        title: 'Jack-o’-lantern',
+        candleSeconds: 125,
         hueShiftDeg: 40,
         request: 'Give me a jack-o\'-lantern face. The grumpier, the better.',
         served: 'Wickedly good. I will glow all night.',
@@ -124,8 +124,8 @@ export const NIGHTS: [NightDef, NightDef, NightDef] = [
         id: '2-3',
         sheet: SQUARE,
         kind: 'eighth',
-        target: t23,
-        candleSeconds: 80,
+        title: 'Spider web',
+        candleSeconds: 115,
         hueShiftDeg: -40,
         request: 'A spider web, fine and sticky. Tick tock, candles are melting.',
         served: 'Beautifully tangled. I am caught!',
@@ -144,8 +144,8 @@ export const NIGHTS: [NightDef, NightDef, NightDef] = [
         id: '3-1',
         sheet: SQUARE,
         kind: 'quarter',
-        target: t31,
-        candleSeconds: 90,
+        title: 'Four-petal rosette',
+        candleSeconds: 115,
         hueShiftDeg: 0,
         request: 'A four-petal rosette for the barn door. Keep the bad luck out.',
         served: 'The barn is safe. Probably.',
@@ -155,8 +155,8 @@ export const NIGHTS: [NightDef, NightDef, NightDef] = [
         id: '3-2',
         sheet: SQUARE,
         kind: 'eighth',
-        target: t32,
-        candleSeconds: 80,
+        title: 'Eight-point star',
+        candleSeconds: 105,
         hueShiftDeg: 40,
         request: 'An eight-point star. Sharp points, mortal. Sharp.',
         served: 'Shiny and pointy. I approve.',
@@ -166,8 +166,8 @@ export const NIGHTS: [NightDef, NightDef, NightDef] = [
         id: '3-3',
         sheet: SQUARE,
         kind: 'eighth',
-        target: t33,
-        candleSeconds: 70,
+        title: 'Double rosette',
+        candleSeconds: 95,
         hueShiftDeg: -40,
         request: 'A double rosette, the fanciest one. Last order, make it count.',
         served: 'Magnificent. Now I can haunt in peace.',
@@ -177,7 +177,26 @@ export const NIGHTS: [NightDef, NightDef, NightDef] = [
   },
 ];
 
-/** Guest_Ghosts shipped with the app: 2 per style, each with a fixed seed. */
+export const ORDER_IDS = NIGHTS.flatMap((night) => night.orders.map((order) => order.id));
+
+export function isOrderId(value: unknown): value is OrderId {
+  return ORDER_IDS.includes(value as OrderId);
+}
+
+export function findOrder(id: OrderId) {
+  for (const night of NIGHTS) {
+    for (const [index, order] of night.orders.entries()) {
+      if (order.id === id) return { night, order, position: index + 1 };
+    }
+  }
+  throw new Error(`Unknown order ${id}`);
+}
+
+export function targetFilename(id: OrderId): string {
+  return `target-${id}.svg`;
+}
+
+/** Sample guests shown when there are fewer than nine community ghosts. */
 export const GUESTS: { style: GuestStyle; seed: number }[] = [
   { style: 'dots', seed: 101 },
   { style: 'dots', seed: 202 },
@@ -187,4 +206,5 @@ export const GUESTS: { style: GuestStyle; seed: number }[] = [
   { style: 'doodle', seed: 606 },
   { style: 'rainbow', seed: 707 },
   { style: 'rainbow', seed: 808 },
+  { style: 'doodle', seed: 909 },
 ];

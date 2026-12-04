@@ -4,7 +4,7 @@ import { STAGE_H, STAGE_W } from '../src/screens/context';
 import { initialDrifters } from '../src/screens/wall';
 
 describe('Ghost_Wall drifters', () => {
-  it.each([8, 9])('keeps %i ghosts inside the stage for a simulated minute', (count) => {
+  it.each([9, 10])('keeps %i ghosts inside the stage for a simulated minute', (count) => {
     let ds = initialDrifters(count);
     expect(ds).toHaveLength(count);
     const bounds = { w: STAGE_W, h: STAGE_H };

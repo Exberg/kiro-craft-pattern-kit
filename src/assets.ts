@@ -107,12 +107,12 @@ const ICONS = ['blade', 'gouge', 'undo', 'peek', 'serve', 'brush', 'eraser', 'lo
 
 const SOUND_FILES = [
   'sfx-scream.mp3',
-  'sfx-snuff.mp3',
-  'sfx-cut.mp3',
-  'sfx-served.mp3',
-  'sfx-angry.mp3',
-  'sfx-click.mp3',
-  'music-loop.mp3',
+  'sfx-snuff.ogg',
+  'sfx-cut.ogg',
+  'sfx-served.ogg',
+  'sfx-angry.ogg',
+  'sfx-click.ogg',
+  'music-loop.ogg',
 ] as const;
 
 /** Every asset the Game loads. `candle-full-lit.webp` is reference art and is not loaded. */

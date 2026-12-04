@@ -1,8 +1,10 @@
 import { defineConfig } from 'vite';
+import { localLeaderboard } from './server/local-leaderboard';
 
 export default defineConfig({
   base: './',
   publicDir: 'assets',
+  plugins: process.env.PAPER_GHOST_LOCAL_LEADERBOARD === '1' ? [localLeaderboard()] : [],
   build: { outDir: 'dist' },
   test: {
     projects: [

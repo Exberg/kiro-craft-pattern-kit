@@ -1,0 +1,8 @@
+{
+  "name": "paper-ghost-shop-server",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@neondatabase/serverless": "1.0.0"
+  }
+}

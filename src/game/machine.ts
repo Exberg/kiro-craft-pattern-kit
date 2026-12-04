@@ -1,6 +1,6 @@
 import type { FoldKind } from '../core';
-import { NIGHTS } from '../stages';
-import type { NightId, OrderDef, OrderId } from '../stages';
+import { findOrder, NIGHTS, orderDifficulty } from '../stages';
+import type { NightId, OrderId } from '../stages';
 import { firstOrderToPlay, unlockedNights } from './progress';
 import type { Progress } from './progress';
 import { TUTORIAL_STEPS } from './tutorial';
@@ -12,20 +12,24 @@ export type Screen =
   | { name: 'map' }
   | { name: 'fold-intro'; order: OrderId }
   | { name: 'order'; order: OrderId; tutorialStep: number | null }
-  | { name: 'result'; order: OrderId; score: number; passed: boolean }
+  | { name: 'result'; order: OrderId; score: number; passed: boolean; replaying?: true }
   | { name: 'timeout'; order: OrderId }
   | { name: 'night-cleared'; night: NightId }
-  | { name: 'wall'; back: 'title' | 'map' };
+  | { name: 'wall'; back: 'title' | 'map' }
+  | { name: 'leaderboard'; back: 'title' | 'map' };
 
 export type GameEvent =
   | { type: 'enter' }
   | { type: 'summoned'; skin: string }
   | { type: 'summon-done' }
   | { type: 'open-wall' }
+  | { type: 'open-leaderboard' }
   | { type: 'back' }
   | { type: 'pick-night'; night: NightId }
   | { type: 'intro-done' }
   | { type: 'tutorial-next' }
+  | { type: 'restart-order' }
+  | { type: 'quit-to-title' }
   | { type: 'serve'; score: number }
   | { type: 'candles-out' }
   | { type: 'next' }
@@ -37,17 +41,8 @@ export interface GameState {
   progress: Progress;
 }
 
-export const PASS_SCORE = 0.7;
-
 export function initialState(progress: Progress): GameState {
   return { screen: { name: 'title' }, progress };
-}
-
-function findOrder(id: OrderId): OrderDef {
-  for (const night of NIGHTS) {
-    for (const o of night.orders) if (o.id === id) return o;
-  }
-  throw new Error(`Unknown order ${id}`);
 }
 
 function nightOf(id: OrderId): NightId {
@@ -62,7 +57,7 @@ function orderScreen(progress: Progress, id: OrderId): Screen {
 
 /** Fold-intro when the Order's fold kind is unseen, else the Order itself. */
 function startOrder(progress: Progress, id: OrderId): Screen {
-  return progress.seenFolds.includes(findOrder(id).kind)
+  return progress.seenFolds.includes(findOrder(id).order.kind)
     ? orderScreen(progress, id)
     : { name: 'fold-intro', order: id };
 }
@@ -83,9 +78,11 @@ export function reduce(state: GameState, event: GameEvent): GameState {
         return withScreen(state, { name: progress.skin === null ? 'draw' : 'map' });
       }
       if (event.type === 'open-wall') return withScreen(state, { name: 'wall', back: 'title' });
+      if (event.type === 'open-leaderboard') return withScreen(state, { name: 'leaderboard', back: 'title' });
       return state;
 
     case 'wall':
+    case 'leaderboard':
       if (event.type === 'back') return withScreen(state, { name: screen.back });
       return state;
 
@@ -101,6 +98,7 @@ export function reduce(state: GameState, event: GameEvent): GameState {
 
     case 'map':
       if (event.type === 'open-wall') return withScreen(state, { name: 'wall', back: 'map' });
+      if (event.type === 'open-leaderboard') return withScreen(state, { name: 'leaderboard', back: 'map' });
       if (event.type === 'pick-night') {
         if (!unlockedNights(progress).includes(event.night)) return state;
         return withScreen(state, startOrder(progress, firstOrderToPlay(progress, event.night)));
@@ -111,13 +109,15 @@ export function reduce(state: GameState, event: GameEvent): GameState {
       if (event.type === 'intro-done') {
         const next: Progress = {
           ...progress,
-          seenFolds: addKind(progress.seenFolds, findOrder(screen.order).kind),
+          seenFolds: addKind(progress.seenFolds, findOrder(screen.order).order.kind),
         };
         return withScreen(state, orderScreen(next, screen.order), next);
       }
       return state;
 
     case 'order':
+      if (event.type === 'restart-order') return withScreen(state, orderScreen(progress, screen.order));
+      if (event.type === 'quit-to-title') return withScreen(state, { name: 'title' });
       if (event.type === 'tutorial-next' && screen.tutorialStep !== null) {
         const step = screen.tutorialStep + 1;
         if (step < TUTORIAL_STEPS.length) {
@@ -125,19 +125,20 @@ export function reduce(state: GameState, event: GameEvent): GameState {
         }
         return withScreen(state, { ...screen, tutorialStep: null }, { ...progress, tutorialDone: true });
       }
-      if (event.type === 'serve') {
-        const passed = event.score >= PASS_SCORE;
+      if (event.type === 'serve' && screen.tutorialStep === null) {
+        const passed = event.score >= orderDifficulty(screen.order).passScore;
+        const alreadyServed = progress.served.includes(screen.order);
         const next: Progress =
-          passed && !progress.served.includes(screen.order)
+          passed && !alreadyServed
             ? { ...progress, served: [...progress.served, screen.order] }
             : progress;
         return withScreen(
           state,
-          { name: 'result', order: screen.order, score: event.score, passed },
+          { name: 'result', order: screen.order, score: event.score, passed, ...(alreadyServed && { replaying: true }) },
           next,
         );
       }
-      if (event.type === 'candles-out') {
+      if (event.type === 'candles-out' && screen.tutorialStep === null) {
         return withScreen(state, { name: 'timeout', order: screen.order });
       }
       return state;
@@ -146,18 +147,18 @@ export function reduce(state: GameState, event: GameEvent): GameState {
       if (event.type === 'next' && screen.passed) {
         const night = NIGHTS[nightOf(screen.order) - 1]!;
         const index = night.orders.findIndex((o) => o.id === screen.order);
-        const following = night.orders[index + 1];
+        const following = night.orders.slice(index + 1).find((order) => screen.replaying || !progress.served.includes(order.id));
         if (following === undefined) return withScreen(state, { name: 'night-cleared', night: night.id });
         return withScreen(state, startOrder(progress, following.id));
       }
       if (event.type === 'retry' && !screen.passed) {
-        return withScreen(state, { name: 'order', order: screen.order, tutorialStep: null });
+        return withScreen(state, orderScreen(progress, screen.order));
       }
       return state;
 
     case 'timeout':
       if (event.type === 'retry') {
-        return withScreen(state, { name: 'order', order: screen.order, tutorialStep: null });
+        return withScreen(state, orderScreen(progress, screen.order));
       }
       return state;
 

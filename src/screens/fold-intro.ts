@@ -4,7 +4,7 @@ import { drawGhost } from '../render/ghost';
 import { drawPaper } from '../render/sheet';
 import { foldSteps, introView } from '../sheet/fold-anim';
 import { frameAt } from '../sheet/fold-timing';
-import { NIGHTS, type NightDef, type OrderDef, type OrderId } from '../stages';
+import { findOrder, type OrderId } from '../stages';
 import {
   STAGE_H,
   STAGE_W,
@@ -23,13 +23,6 @@ const FOLD_NAMES: Record<FoldKind, string> = {
   quarter: 'Quarter fold',
   eighth: 'Eighth fold',
 };
-
-export function findOrder(id: OrderId): { night: NightDef; order: OrderDef } {
-  for (const night of NIGHTS) {
-    for (const order of night.orders) if (order.id === id) return { night, order };
-  }
-  throw new Error(`Unknown order ${id}`);
-}
 
 function guideSkin(): HTMLCanvasElement {
   const c = document.createElement('canvas');
@@ -71,10 +64,11 @@ export function createFoldIntroScreen(ctx: ScreenContext, orderId: OrderId): Scr
   const note = document.createElement('p');
   note.className = 'intro-note';
   note.textContent = night.note;
-  const hint = document.createElement('p');
+  const hint = document.createElement('button');
+  hint.type = 'button';
   hint.className = 'intro-hint';
   hint.hidden = true;
-  hint.textContent = 'Tap to start';
+  hint.textContent = 'Start order';
   bubble.append(name, note, hint);
 
   stage.append(sheet, guide, bubble);

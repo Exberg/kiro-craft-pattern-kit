@@ -36,7 +36,7 @@ describe('assets', () => {
     expect(new Set(names).size).toBe(names.length);
     expect(names).toContain('face-scare.webp');
     expect(names).toContain('skin-night-3.png');
-    expect(names).toContain('music-loop.mp3');
+    expect(names).toContain('music-loop.ogg');
     expect(names).not.toContain('candle-full-lit.webp');
   });
 });
