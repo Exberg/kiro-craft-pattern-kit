@@ -6,11 +6,11 @@ import { TUTORIAL_STEPS, type ElementKey } from '../game/tutorial';
 import { hueShift, SKIN_SIZE } from '../ghost/skin';
 import { drawCandleColumn } from '../render/candles';
 import { drawGhost, skinToCanvas } from '../render/ghost';
-import { designPath2D, drawPaper, type SheetFit } from '../render/sheet';
+import { designPath2D, drawPaper, drawPatternPreview, type SheetFit } from '../render/sheet';
 import { createOrderSession, type OrderSession } from '../sheet/order-session';
+import { targetSvg } from '../sheet/target-assets';
 import { parseTargetSvg, unfoldTarget } from '../sheet/targets';
-import type { OrderId } from '../stages';
-import { findOrder } from './fold-intro';
+import { findOrder, type OrderId } from '../stages';
 import {
   STAGE_H,
   createStage,
@@ -118,7 +118,8 @@ export function pointerPressure(e: { pressure: number; pointerType: string }): n
 
 /** Label on the Order_Card, e.g. `NIGHT 2 · 3/3`. */
 export function orderLabel(id: OrderId): string {
-  return `NIGHT ${id[0]} \u00b7 ${id[2]}/3`;
+  const { night, position } = findOrder(id);
+  return `NIGHT ${night.id} \u00b7 ${position}/${night.orders.length}`;
 }
 
 // ---------------------------------------------------------------- screen
@@ -158,7 +159,7 @@ export function createOrderScreen(
   const grain = grainAsset instanceof HTMLImageElement ? grainAsset : null;
   const tint = order.tint ?? night.tint;
 
-  const parsed = parseTargetSvg(order.target);
+  const parsed = parseTargetSvg(targetSvg(order.id));
   const targetDesign: Design = parsed.ok ? unfoldTarget(order, parsed.value) : [];
   const session: OrderSession = createOrderSession(order, targetDesign);
 
@@ -179,17 +180,78 @@ export function createOrderScreen(
   card.className = 'panel order-card';
   const customer = document.createElement('canvas');
   customer.className = 'order-customer';
+  customer.setAttribute('aria-hidden', 'true');
   const parts = ghostParts(ctx.assets);
   customer.width = Math.round(parts.silhouette.width * CUSTOMER_SCALE);
   customer.height = Math.round(parts.silhouette.height * CUSTOMER_SCALE);
   const thumb = document.createElement('canvas');
   thumb.className = 'order-thumb';
+  thumb.setAttribute('aria-hidden', 'true');
   thumb.width = THUMB.w;
   thumb.height = THUMB.h;
+  const zoom = document.createElement('button');
+  zoom.type = 'button';
+  zoom.className = 'order-zoom';
+  zoom.setAttribute('aria-label', 'Enlarge target pattern');
+  zoom.setAttribute('aria-haspopup', 'dialog');
+  const magnifier = document.createElement('img');
+  magnifier.src = image(ctx.assets, 'icon-peek.webp').src;
+  magnifier.alt = '';
+  zoom.append(thumb, magnifier);
   const label = document.createElement('span');
   label.className = 'order-label';
   label.textContent = orderLabel(order.id);
-  card.append(customer, thumb, label);
+  card.append(customer, zoom, label);
+
+  const patternDialog = document.createElement('dialog');
+  patternDialog.className = 'pattern-dialog';
+  patternDialog.setAttribute('aria-labelledby', 'pattern-dialog-title');
+  const patternTitle = document.createElement('h2');
+  patternTitle.id = 'pattern-dialog-title';
+  patternTitle.textContent = 'Target pattern';
+  const pattern = document.createElement('canvas');
+  pattern.width = 640;
+  pattern.height = 480;
+  pattern.setAttribute('role', 'img');
+  pattern.setAttribute('aria-label', 'Unfolded pattern requested by the customer');
+  const pauseNote = document.createElement('p');
+  pauseNote.textContent = 'Candles pause while you inspect the pattern.';
+  const closePattern = document.createElement('button');
+  closePattern.type = 'button';
+  closePattern.autofocus = true;
+  closePattern.textContent = 'Back to cutting';
+  patternDialog.append(patternTitle, pattern, pauseNote, closePattern);
+
+  const pauseButton = document.createElement('button');
+  pauseButton.type = 'button';
+  pauseButton.className = 'order-pause';
+  pauseButton.textContent = 'Pause';
+  pauseButton.setAttribute('aria-haspopup', 'dialog');
+
+  const pauseDialog = document.createElement('dialog');
+  pauseDialog.className = 'pattern-dialog pause-dialog';
+  pauseDialog.setAttribute('aria-labelledby', 'pause-dialog-title');
+  pauseDialog.setAttribute('aria-describedby', 'pause-dialog-description');
+  const pauseTitle = document.createElement('h2');
+  pauseTitle.id = 'pause-dialog-title';
+  pauseTitle.textContent = 'Order paused';
+  const pauseDescription = document.createElement('p');
+  pauseDescription.id = 'pause-dialog-description';
+  pauseDescription.textContent = 'Restarting or quitting discards this cut. Completed orders stay saved.';
+  const pauseActions = document.createElement('div');
+  pauseActions.className = 'pause-actions';
+  const resumeButton = document.createElement('button');
+  resumeButton.type = 'button';
+  resumeButton.autofocus = true;
+  resumeButton.textContent = 'Resume';
+  const restartButton = document.createElement('button');
+  restartButton.type = 'button';
+  restartButton.textContent = 'Restart Order';
+  const quitButton = document.createElement('button');
+  quitButton.type = 'button';
+  quitButton.textContent = 'Quit to Title';
+  pauseActions.append(resumeButton, restartButton, quitButton);
+  pauseDialog.append(pauseTitle, pauseDescription, pauseActions);
 
   const rail = document.createElement('div');
   rail.className = 'order-rail';
@@ -226,7 +288,7 @@ export function createOrderScreen(
   serveIcon.alt = '';
   serveIcon.className = 'order-serve-icon';
   serveBtn.prepend(serveIcon);
-  footer.append(serveBtn);
+  footer.append(serveBtn, pauseButton);
 
   const candleCanvas = document.createElement('canvas');
   candleCanvas.className = 'order-candles';
@@ -238,10 +300,15 @@ export function createOrderScreen(
   const requestBubble = document.createElement('div');
   requestBubble.className = 'bubble request-bubble';
   requestBubble.textContent = order.request;
-  const guideBubble = document.createElement('div');
+  const guideBubble = document.createElement('button');
+  guideBubble.type = 'button';
   guideBubble.className = 'bubble guide-bubble';
   guideBubble.hidden = true;
-  stage.append(root, requestBubble, guideBubble);
+  const notice = document.createElement('div');
+  notice.className = 'bubble guide-bubble';
+  notice.setAttribute('role', 'status');
+  notice.hidden = true;
+  stage.append(root, requestBubble, guideBubble, notice, patternDialog, pauseDialog);
 
   const highlightTargets: Record<ElementKey, HTMLElement> = {
     orderCard: card,
@@ -262,6 +329,7 @@ export function createOrderScreen(
   let disposed = false;
   let dirty = true;
   let falling: Falling | null = null;
+  let pausedAt: number | null = null;
   let clock: CandleClock = { totalMs: order.candleSeconds * 1000, elapsedMs: 0, running: true };
   let prevLevels = candleLevels(clock);
   let hidden = typeof document !== 'undefined' && document.hidden;
@@ -285,17 +353,7 @@ export function createOrderScreen(
       g.clearRect(0, 0, customer.width, customer.height);
       drawGhost(g, parts, customerSkin(ctx.assets, night.skin, order.hueShiftDeg), 'neutral', 0, 0, CUSTOMER_SCALE);
     }
-    const t = thumb.getContext('2d');
-    if (t && typeof Path2D !== 'undefined') {
-      const sc = Math.min(THUMB.w / order.sheet.w, THUMB.h / order.sheet.h);
-      drawPaper(
-        t,
-        targetDesign,
-        { scale: sc, ox: (THUMB.w - order.sheet.w * sc) / 2, oy: (THUMB.h - order.sheet.h * sc) / 2 },
-        tint,
-        grain,
-      );
-    }
+    drawPatternPreview(thumb, targetDesign, order.sheet, tint, grain);
   };
 
   const drawSheet = (now: number): void => {
@@ -306,7 +364,7 @@ export function createOrderScreen(
     drawPaper(g, peeking ? session.design() : session.folded(), fit, tint, grain);
     if (!peeking) {
       g.save();
-      g.strokeStyle = 'rgba(43,34,56,0.45)';
+      g.strokeStyle = night.id === 2 ? 'rgba(255,255,255,0.65)' : 'rgba(43,34,56,0.45)';
       g.setLineDash([8, 6]);
       g.lineWidth = 2;
       g.stroke(designPath2D([region], foldedFit));
@@ -329,7 +387,7 @@ export function createOrderScreen(
     }
     if (livePx.length > 1) {
       g.save();
-      g.strokeStyle = tool === 'blade' ? '#2b2238' : '#6fd6e0';
+      g.strokeStyle = night.id === 2 ? '#fff' : tool === 'blade' ? '#2b2238' : '#6fd6e0';
       g.lineWidth = tool === 'blade' ? 3 : 4;
       g.lineJoin = 'round';
       g.lineCap = 'round';
@@ -356,15 +414,29 @@ export function createOrderScreen(
   // ---- guide bubble and tutorial
   const refreshGuide = (): void => {
     const step = tutorial !== null ? TUTORIAL_STEPS[tutorial] : undefined;
-    const text = flash ?? step?.text ?? null;
-    guideBubble.hidden = text === null;
-    guideBubble.textContent = text ?? '';
+    const showGuide = !finished && !!step && flash === null;
+    guideBubble.hidden = !showGuide;
+    guideBubble.textContent = step?.text ?? '';
+    if (step) guideBubble.setAttribute('aria-label', `${step.text} Continue tutorial.`);
+    notice.hidden = flash === null;
+    notice.textContent = flash ?? '';
+    serveBtn.disabled = finished || tutorial !== null || pauseDialog.open;
+    pauseButton.disabled = finished;
     for (const [key, node] of Object.entries(highlightTargets)) {
       node.classList.toggle('is-highlighted', step?.target === key);
     }
-    clock = { ...clock, running: !finished && !hidden && step === undefined };
+    clock = { ...clock, running: !finished && !hidden && !patternDialog.open && !pauseDialog.open && step === undefined };
     lastT = -1;
   };
+
+  zoom.addEventListener('click', () => {
+    if (finished || patternDialog.open || pauseDialog.open) return;
+    drawPatternPreview(pattern, targetDesign, order.sheet, tint, grain);
+    patternDialog.showModal();
+    refreshGuide();
+  });
+  closePattern.addEventListener('click', () => patternDialog.close());
+  patternDialog.addEventListener('close', () => { if (!disposed) refreshGuide(); });
 
   const timers = new Set<ReturnType<typeof setTimeout>>();
   const later = (fn: () => void, ms: number): ReturnType<typeof setTimeout> => {
@@ -391,7 +463,7 @@ export function createOrderScreen(
   };
 
   guideBubble.addEventListener('click', () => {
-    if (tutorial !== null && flash === null && !finished) ctx.send({ type: 'tutorial-next' });
+    if (tutorial !== null && flash === null && !finished && !pauseDialog.open) ctx.send({ type: 'tutorial-next' });
   });
   later(() => {
     requestBubble.hidden = true;
@@ -412,7 +484,7 @@ export function createOrderScreen(
     selectTool('gouge');
   });
   undoBtn.addEventListener('click', () => {
-    if (finished) return;
+    if (finished || pauseDialog.open) return;
     ctx.audio.play('sfx-click');
     session.undo();
     falling = null;
@@ -423,26 +495,39 @@ export function createOrderScreen(
     if (peeking === on) return;
     peeking = on;
     peekBtn.classList.toggle('is-active', on);
+    peekBtn.setAttribute('aria-pressed', String(on));
     dirty = true;
   };
+  peekBtn.setAttribute('aria-pressed', 'false');
   peekBtn.addEventListener('pointerdown', (e) => {
     try {
       peekBtn.setPointerCapture?.(e.pointerId);
     } catch {
       /* capture is optional */
     }
-    if (!finished) setPeek(true);
+    if (!finished && !pauseDialog.open) setPeek(true);
   });
-  for (const type of ['pointerup', 'pointerleave', 'pointercancel'] as const) {
+  for (const type of ['pointerup', 'pointerleave', 'pointercancel', 'lostpointercapture', 'blur'] as const) {
     peekBtn.addEventListener(type, () => setPeek(false));
   }
 
+  const isPeekKey = (key: string) => key === ' ' || key === 'Enter';
+  peekBtn.addEventListener('keydown', (e) => {
+    if (!isPeekKey(e.key)) return;
+    e.preventDefault();
+    if (!finished && !pauseDialog.open) setPeek(true);
+  });
+  peekBtn.addEventListener('keyup', (e) => {
+    if (!isPeekKey(e.key)) return;
+    e.preventDefault();
+    setPeek(false);
+  });
+
   serveBtn.addEventListener('click', () => {
-    if (finished) return;
+    if (finished || tutorial !== null || pauseDialog.open) return;
     finished = true;
-    serveBtn.disabled = true;
     refreshGuide();
-    setLastCut({ order: order.id, design: session.design() });
+    setLastCut({ order: order.id, design: session.design(), cuts: session.cuts() });
     ctx.send({ type: 'serve', score: session.score() });
   });
 
@@ -454,6 +539,32 @@ export function createOrderScreen(
     livePx = [];
     dirty = true;
   };
+
+  pauseButton.addEventListener('click', () => {
+    if (finished || patternDialog.open || pauseDialog.open) return;
+    if (activePointer !== null && sheetCanvas.hasPointerCapture?.(activePointer)) {
+      sheetCanvas.releasePointerCapture(activePointer);
+    }
+    reset();
+    setPeek(false);
+    ctx.audio.play('sfx-click');
+    pauseDialog.showModal();
+    pausedAt = performance.now();
+    refreshGuide();
+  });
+  resumeButton.addEventListener('click', () => pauseDialog.close());
+  pauseDialog.addEventListener('close', () => {
+    if (disposed || pauseDialog.open) return;
+    if (falling && pausedAt !== null) falling.start += performance.now() - pausedAt;
+    pausedAt = null;
+    refreshGuide();
+  });
+  restartButton.addEventListener('click', () => {
+    if (pauseDialog.open) ctx.send({ type: 'restart-order' });
+  });
+  quitButton.addEventListener('click', () => {
+    if (pauseDialog.open) ctx.send({ type: 'quit-to-title' });
+  });
 
   const addSample = (e: PointerEvent): void => {
     const rect = sheetCanvas.getBoundingClientRect();
@@ -467,7 +578,7 @@ export function createOrderScreen(
   };
 
   sheetCanvas.addEventListener('pointerdown', (e) => {
-    if (finished || peeking || activePointer !== null) return;
+    if (finished || peeking || pauseDialog.open || activePointer !== null) return;
     activePointer = e.pointerId;
     try {
       sheetCanvas.setPointerCapture?.(e.pointerId);
@@ -532,9 +643,9 @@ export function createOrderScreen(
     } else {
       lastT = -1;
     }
-    drawCandles(now);
-    if (dirty || falling) {
-      drawSheet(now);
+    drawCandles(pausedAt ?? now);
+    if (dirty || (falling && pausedAt === null)) {
+      drawSheet(pausedAt ?? now);
       dirty = false;
     }
     raf = requestAnimationFrame(frame);

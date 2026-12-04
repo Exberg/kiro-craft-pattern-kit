@@ -1,25 +1,33 @@
 /** Screen 7: Order served / Not quite. Shows the player's unfolded cut, the Customer, the score, NEXT or RETRY. */
 import { getLastCut } from '../game/last-cut';
-import { PASS_SCORE } from '../game/machine';
+import { createPublishControl } from '../leaderboard/publish';
+import { findOrder, orderDifficulty, type OrderId } from '../stages';
 import { drawGhost } from '../render/ghost';
-import { drawPaper } from '../render/sheet';
-import type { OrderId } from '../stages';
+import { drawPatternPreview } from '../render/sheet';
+import { targetSvg } from '../sheet/target-assets';
+import { parseTargetSvg, unfoldTarget } from '../sheet/targets';
 import { customerSkin } from './order';
-import { findOrder } from './fold-intro';
 import { createStage, ghostParts, makeButton, type ScreenContext, type ScreenInstance } from './context';
 
 const CUT_CANVAS = { w: 480, h: 360 } as const;
 const GHOST_SCALE = 0.9;
 
-/** Match_Score (0..1) as a whole percent. */
-export function scorePercent(score: number): number {
-  return Math.round(Math.max(0, Math.min(1, score)) * 100);
+/** Use a decimal near the pass mark so a failing score never displays as a passing score. */
+export function scorePercent(score: number, passScore: number): number {
+  const percent = Math.max(0, Math.min(1, score)) * 100;
+  const rounded = Math.round(percent);
+  const passPercent = Math.round(passScore * 100);
+  if (score < passScore && rounded >= passPercent) return Math.min(Math.round(percent * 10) / 10, passPercent - 0.1);
+  return rounded;
 }
 
 export function createResultScreen(ctx: ScreenContext, orderId: OrderId, score: number): ScreenInstance {
   const { night, order } = findOrder(orderId);
-  const passed = score >= PASS_SCORE;
+  const { passScore } = orderDifficulty(orderId);
+  const passed = score >= passScore;
+  ctx.audio.play(passed ? 'sfx-served' : 'sfx-angry');
   const { el, stage } = createStage(ctx.assets, 'bg-shop.webp', 'result-screen');
+  el.classList.toggle('result-screen--retry', !passed);
 
   const ribbon = document.createElement('div');
   ribbon.className = 'ribbon result-ribbon';
@@ -42,7 +50,7 @@ export function createResultScreen(ctx: ScreenContext, orderId: OrderId, score: 
 
   const pct = document.createElement('div');
   pct.className = 'panel result-score';
-  pct.textContent = `${scorePercent(score)}%`;
+  pct.textContent = `${scorePercent(score, passScore)}%`;
 
   const button = makeButton(passed ? 'NEXT' : 'RETRY', 'result-button');
   button.addEventListener('click', () => {
@@ -50,23 +58,35 @@ export function createResultScreen(ctx: ScreenContext, orderId: OrderId, score: 
     ctx.send({ type: passed ? 'next' : 'retry' });
   });
 
-  stage.append(ribbon, cut, ghost, bubble, pct, button);
+  const grainAsset = ctx.assets.get('paper.webp');
+  const grain = grainAsset instanceof HTMLImageElement ? grainAsset : null;
+  const tint = order.tint ?? night.tint;
+  const handoff = getLastCut();
+  const design = handoff && handoff.order === orderId ? handoff.design : [];
+  drawPatternPreview(cut, design, order.sheet, tint, grain);
 
-  const cutCtx = cut.getContext('2d');
-  if (cutCtx && typeof Path2D !== 'undefined') {
-    const handoff = getLastCut();
-    const design = handoff && handoff.order === orderId ? handoff.design : [];
-    const grainAsset = ctx.assets.get('paper.webp');
-    const grain = grainAsset instanceof HTMLImageElement ? grainAsset : null;
-    const sc = Math.min(CUT_CANVAS.w / order.sheet.w, CUT_CANVAS.h / order.sheet.h) * 0.95;
-    drawPaper(
-      cutCtx,
-      design,
-      { scale: sc, ox: (CUT_CANVAS.w - order.sheet.w * sc) / 2, oy: (CUT_CANVAS.h - order.sheet.h * sc) / 2 },
-      order.tint ?? night.tint,
-      grain,
-    );
+  let paper: HTMLElement = cut;
+  if (!passed) {
+    const target = document.createElement('canvas');
+    target.width = CUT_CANVAS.w;
+    target.height = CUT_CANVAS.h;
+    const parsed = parseTargetSvg(targetSvg(order.id));
+    if (parsed.ok) drawPatternPreview(target, unfoldTarget(order, parsed.value), order.sheet, tint, grain);
+    const compare = document.createElement('div');
+    compare.className = 'result-compare';
+    const figure = (label: string, canvas: HTMLCanvasElement) => {
+      const item = document.createElement('figure');
+      const caption = document.createElement('figcaption');
+      caption.textContent = label;
+      canvas.setAttribute('aria-hidden', 'true');
+      item.append(caption, canvas);
+      return item;
+    };
+    compare.append(figure('Target pattern', target), figure('Your cut', cut));
+    paper = compare;
   }
+  stage.append(ribbon, paper, ghost, bubble, pct, button);
+  if (passed && handoff?.order === orderId && handoff.cuts?.length) stage.append(createPublishControl(handoff));
   const ghostCtx = ghost.getContext('2d');
   if (ghostCtx) {
     drawGhost(

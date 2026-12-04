@@ -12,6 +12,6 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "test", "vite.config.ts"],
+  "include": ["src", "server", "api", "test", "vite.config.ts"],
   "exclude": ["test/core"]
 }

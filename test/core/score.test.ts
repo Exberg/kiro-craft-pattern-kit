@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { designArea, matchScore, removedRegion, type Design } from '../../src/core/index.js';
+import { designArea, matchScore, orderMatchScore, removedRegion, type Design } from '../../src/core/index.js';
 
 const sq = (x: number, y: number, s: number): Design => [
   {
@@ -25,6 +25,14 @@ describe('score', () => {
   });
   it('two empty regions score 0', () => {
     expect(matchScore([], [])).toBe(0);
+  });
+  it('credits nearby cuts and keeps exact and unrelated cuts distinct', () => {
+    const target = sq(10, 10, 10);
+    expect(orderMatchScore(sq(22, 10, 10), target, 9)).toBeGreaterThan(0.45);
+    expect(orderMatchScore(target, target, 9)).toBe(1);
+    expect(orderMatchScore(sq(40, 40, 10), target, 9)).toBe(0);
+    expect(orderMatchScore([], target, 9)).toBe(0);
+    expect(orderMatchScore(sq(0, 0, 100), target, 9)).toBeLessThan(0.45);
   });
   it('designArea subtracts holes', () => {
     const d = sq(0, 0, 10);

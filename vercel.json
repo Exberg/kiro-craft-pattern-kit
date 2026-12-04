@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/leaderboard.ts": {
+      "includeFiles": "src/targets/*.svg"
+    }
+  }
+}

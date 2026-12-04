@@ -12,13 +12,14 @@ import {
   type Design,
   type Operation,
 } from '../src/core';
+import { targetSvg } from '../src/sheet/target-assets';
 import { parseTargetSvg, unfoldTarget } from '../src/sheet/targets';
 import { NIGHTS } from '../src/stages';
 
 const LAYERS = { half: 2, quarter: 4, eighth: 8 } as const;
 
 describe.each(NIGHTS.flatMap((n) => n.orders.map((o) => [n, o] as const)))('Order $1.id', (night, order) => {
-  const parsed = parseTargetSvg(order.target);
+  const parsed = parseTargetSvg(targetSvg(order.id));
 
   it('parses to a non-empty target', () => {
     expect(parsed.ok).toBe(true);
@@ -32,7 +33,7 @@ describe.each(NIGHTS.flatMap((n) => n.orders.map((o) => [n, o] as const)))('Orde
   });
 
   it('viewBox is the full sheet', () => {
-    expect(order.target).toContain(`viewBox="0 0 ${order.sheet.w} ${order.sheet.h}"`);
+    expect(targetSvg(order.id)).toContain(`viewBox="0 0 ${order.sheet.w} ${order.sheet.h}"`);
   });
 
   it('target lies inside the folded region', () => {

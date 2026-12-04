@@ -2,24 +2,21 @@ import {
   closeStroke,
   foldedView,
   History,
-  matchScore,
+  orderMatchScore,
   pressureToHalfWidths,
   PRESETS,
   processStroke,
   removedRegion,
-  replay,
-  SCHEMA_VERSION,
-  foldLinesFor,
   tryEngine,
   type Design,
   type FoldKind,
-  type Operation,
   type Polygon,
   type Pt,
   type ReplayResult,
   type SheetBox,
 } from '../core';
-import type { OrderDef } from '../stages';
+import { orderDifficulty, type OrderDef } from '../stages';
+import { prepareOrderReplay, type RankableCut } from './order-replay';
 
 export type CutOutcome = 'cut' | 'not-closed' | 'empty' | 'engine-error';
 
@@ -37,25 +34,23 @@ export interface OrderSession {
   /** Gouge loop in folded-view mm. */
   gouge(samples: Pt[], closeDistMm: number): CutOutcome;
   undo(): boolean;
+  cuts(): RankableCut[];
   /** Match_Score against the Order's unfolded target, 0 to 1. */
   score(): number;
 }
 
 export function createOrderSession(order: OrderDef, target: Design): OrderSession {
   const { sheet, kind } = order;
-  const lines = foldLinesFor(kind, sheet);
-  if (!lines.ok) throw new Error(`Order ${order.id}: ${lines.error}`);
-  const foldOps: Operation[] = lines.value.map((line): Operation => ({ type: 'fold', line }));
   const history = new History(sheet, 'paper');
   const targetRemoved = removedRegion(target, sheet);
-
-  const run = (): ReplayResult =>
-    replay({ schemaVersion: SCHEMA_VERSION, sheet, presetName: 'paper', ops: [...foldOps, ...history.log().ops] });
+  const replay = prepareOrderReplay(order);
+  const cuts = (): RankableCut[] => history.log().ops.filter((op): op is RankableCut => op.type === 'blade' || op.type === 'gouge');
+  const run = (): ReplayResult => replay(cuts());
 
   let current: ReplayResult = run();
 
   /** Commit one stroke as one group; roll back if the engine overflows. */
-  function commit(op: Operation): CutOutcome {
+  function commit(op: RankableCut): CutOutcome {
     history.commit([op]);
     const r = tryEngine(run);
     if (!r.ok) {
@@ -73,6 +68,7 @@ export function createOrderSession(order: OrderDef, target: Design): OrderSessio
     design: () => current.design,
     folded: () => foldedView(current.foldState, current.design),
     lastDropped: () => current.dropped,
+    cuts,
     blade(samples, pressures) {
       if (samples.length < 2) return 'empty';
       const path = processStroke(samples, 'blade');
@@ -96,6 +92,6 @@ export function createOrderSession(order: OrderDef, target: Design): OrderSessio
       current = run();
       return true;
     },
-    score: () => matchScore(removedRegion(current.design, sheet), targetRemoved),
+    score: () => orderMatchScore(removedRegion(current.design, sheet), targetRemoved, orderDifficulty(order.id).cutToleranceMm),
   };
 }

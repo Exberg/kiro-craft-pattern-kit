@@ -5,10 +5,13 @@ import { createAudio, soundBytes } from './audio';
 import { initialState, reduce } from './game/machine';
 import type { GameEvent, GameState, Screen } from './game/machine';
 import { parseProgress } from './game/progress';
+import { syncGhostCompletion } from './leaderboard/ghost-progress';
 import type { Progress } from './game/progress';
 import { createDrawScreen } from './screens/draw';
-import { createFoldIntroScreen, findOrder } from './screens/fold-intro';
+import { createFoldIntroScreen } from './screens/fold-intro';
+import { findOrder } from './stages';
 import { createMapScreen } from './screens/map';
+import { createLeaderboardScreen } from './screens/leaderboard';
 import { createNightClearedScreen } from './screens/night-cleared';
 import { createOrderScreen, customerSkin } from './screens/order';
 import type { OrderScreenInstance } from './screens/order';
@@ -80,13 +83,16 @@ async function boot(app: HTMLElement): Promise<void> {
         return createNightClearedScreen(ctx, screen.night);
       case 'wall':
         return createWallScreen(ctx);
+      case 'leaderboard':
+        return createLeaderboardScreen(ctx);
     }
   };
 
-  const render = (): void => {
+  const render = (restartOrder = false): void => {
     const screen = state.screen;
     // Only the tutorial step changed: keep the Order screen, session, and candles.
     if (
+      !restartOrder &&
       screen.name === 'order' &&
       mountedScreen?.name === 'order' &&
       mountedScreen.order === screen.order
@@ -140,9 +146,11 @@ async function boot(app: HTMLElement): Promise<void> {
       return;
     }
     const progressChanged = next.progress !== state.progress;
+    const orderServed = next.progress.served.length > state.progress.served.length;
     state = next;
     if (progressChanged) saveProgress(state.progress);
-    render();
+    if (orderServed) void syncGhostCompletion(state.progress).catch(() => {});
+    render(event.type === 'restart-order');
   }
 
   render();

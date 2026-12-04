@@ -33,20 +33,25 @@ describe('result, timeout and night cleared screens', () => {
     vi.restoreAllMocks();
   });
 
-  it('shows ORDER SERVED and NEXT at exactly 70%', () => {
-    const s = createResultScreen(makeCtx(), '1-1', 0.7);
+  it('shows ORDER SERVED and NEXT at the first night pass mark', () => {
+    const s = createResultScreen(makeCtx(), '1-1', 0.45);
     expect(s.el.querySelector('.result-ribbon')!.textContent).toBe('ORDER SERVED');
-    expect(s.el.querySelector('.result-score')!.textContent).toBe('70%');
+    expect(s.el.querySelector('.result-score')!.textContent).toBe('45%');
+    expect(s.el.querySelector('.result-compare')).toBeNull();
     const b = s.el.querySelector<HTMLButtonElement>('.result-button')!;
     expect(b.textContent).toBe('NEXT');
     b.click();
     expect(send).toHaveBeenCalledWith({ type: 'next' });
   });
 
-  it('shows NOT QUITE and RETRY below 70%', () => {
-    const s = createResultScreen(makeCtx(), '1-1', 0.69);
+  it('shows NOT QUITE and RETRY below the first night pass mark', () => {
+    const s = createResultScreen(makeCtx(), '1-1', 0.44);
     expect(s.el.querySelector('.result-ribbon')!.textContent).toBe('NOT QUITE');
-    expect(s.el.querySelector('.result-score')!.textContent).toBe('69%');
+    expect(s.el.querySelector('.result-score')!.textContent).toBe('44%');
+    expect([...s.el.querySelectorAll('.result-compare figcaption')].map((caption) => caption.textContent))
+      .toEqual(['Target pattern', 'Your cut']);
+    const previews = [...s.el.querySelectorAll<HTMLCanvasElement>('.result-compare canvas')];
+    expect(previews.map(({ width, height }) => [width, height])).toEqual([[480, 360], [480, 360]]);
     const b = s.el.querySelector<HTMLButtonElement>('.result-button')!;
     expect(b.textContent).toBe('RETRY');
     b.click();
@@ -54,9 +59,12 @@ describe('result, timeout and night cleared screens', () => {
   });
 
   it('clamps and rounds the percent', () => {
-    expect(scorePercent(0.845)).toBe(85);
-    expect(scorePercent(2)).toBe(100);
-    expect(scorePercent(-1)).toBe(0);
+    expect(scorePercent(0.845, 0.45)).toBe(85);
+    expect(scorePercent(0.445, 0.45)).toBe(44.5);
+    expect(scorePercent(0.549, 0.55)).toBe(54.9);
+    expect(scorePercent(0.55, 0.55)).toBe(55);
+    expect(scorePercent(2, 0.45)).toBe(100);
+    expect(scorePercent(-1, 0.45)).toBe(0);
   });
 
   it('keeps the last cut handoff', () => {

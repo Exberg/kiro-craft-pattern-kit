@@ -30,7 +30,12 @@ export function createTitleScreen(ctx: ScreenContext): ScreenInstance {
     ctx.send({ type: 'open-wall' });
   });
 
-  stage.append(title, canvas, enter, wall);
+  const leaderboard = makeButton('LEADERBOARD', 'leaderboard-nav');
+  leaderboard.addEventListener('click', () => {
+    ctx.audio.play('sfx-click');
+    ctx.send({ type: 'open-leaderboard' });
+  });
+  stage.append(title, canvas, enter, wall, leaderboard);
 
   const g = canvas.getContext('2d');
   let raf = 0;

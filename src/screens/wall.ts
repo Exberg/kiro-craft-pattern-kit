@@ -2,7 +2,12 @@
 import { BOB_AMPLITUDE, MAX_SPEED, MIN_SPEED, bobOffset, stepDrifters, type Drifter } from '../ghost/drift';
 import { GUESTS } from '../stages';
 import { guestSkin } from '../ghost/guests';
+import { sampleGhosts } from '../leaderboard/client';
+import { publicGuestId } from '../leaderboard/guest';
+import { syncGhostCompletion } from '../leaderboard/ghost-progress';
 import { drawGhost, skinToCanvas } from '../render/ghost';
+import { actionButton } from './artwork-gallery';
+import { createWallProfile, type WallProfile } from './wall-profile';
 import {
   STAGE_H,
   STAGE_W,
@@ -17,11 +22,15 @@ import {
 /** On-screen side length of one ghost, px in stage space. */
 export const WALL_GHOST_SIZE = 150;
 const BOUNDS = { w: STAGE_W, h: STAGE_H };
+const WALL_TOP = 111;
+const WALL_BOUNDS = { w: STAGE_W, h: STAGE_H - WALL_TOP - 92 };
+const WALL_COLUMNS = 5;
+const CELL_INSET = 18;
 
 /** Evenly spaced start positions and random headings at 20 to 40 px/s, all inside the bounds. */
-export function initialDrifters(count: number, rand: () => number = Math.random): Drifter[] {
+export function initialDrifters(count: number, rand: () => number = Math.random, bounds = BOUNDS): Drifter[] {
   const size = WALL_GHOST_SIZE;
-  const cols = Math.ceil(Math.sqrt(count * (BOUNDS.w / BOUNDS.h)));
+  const cols = Math.ceil(Math.sqrt(count * (bounds.w / bounds.h)));
   const rows = Math.ceil(count / cols);
   const out: Drifter[] = [];
   for (let i = 0; i < count; i++) {
@@ -30,10 +39,10 @@ export function initialDrifters(count: number, rand: () => number = Math.random)
     const speed = MIN_SPEED + rand() * (MAX_SPEED - MIN_SPEED);
     const angle = rand() * Math.PI * 2;
     out.push({
-      x: Math.min(BOUNDS.w - size, (cx / cols) * (BOUNDS.w - size)),
+      x: Math.min(bounds.w - size, (cx / cols) * (bounds.w - size)),
       y: Math.min(
-        BOUNDS.h - size - BOB_AMPLITUDE,
-        BOB_AMPLITUDE + (cy / rows) * (BOUNDS.h - size - 2 * BOB_AMPLITUDE),
+        bounds.h - size - BOB_AMPLITUDE,
+        BOB_AMPLITUDE + (cy / rows) * (bounds.h - size - 2 * BOB_AMPLITUDE),
       ),
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
@@ -43,11 +52,6 @@ export function initialDrifters(count: number, rand: () => number = Math.random)
   }
   return out;
 }
-
-interface WallGhost {
-  skin: HTMLCanvasElement | null;
-}
-
 
 export function createWallScreen(ctx: ScreenContext): ScreenInstance {
   const { el, stage } = createStage(ctx.assets, 'bg-night.webp', 'wall-screen');
@@ -63,10 +67,10 @@ export function createWallScreen(ctx: ScreenContext): ScreenInstance {
   canvas.width = STAGE_W;
   canvas.height = STAGE_H;
 
-  const you = document.createElement('div');
-  you.className = 'you-tag';
-  you.textContent = 'YOU';
-  you.hidden = true;
+  const profile = createWallProfile(ctx, parts);
+  const status = document.createElement('p');
+  status.className = 'wall-status';
+  status.setAttribute('role', 'status');
 
   const back = makeButton('BACK', 'wall-back');
   back.addEventListener('click', () => {
@@ -74,50 +78,87 @@ export function createWallScreen(ctx: ScreenContext): ScreenInstance {
     ctx.send({ type: 'back' });
   });
 
-  stage.append(canvas, you, title, back);
+  stage.append(canvas, title, status, back, profile.el);
 
-  // Guests first, the Player_Ghost (when saved) last so it draws on top.
   const mask = silhouetteMask(parts.silhouette);
-  const ghosts: WallGhost[] = GUESTS.map(({ style, seed }) => ({
+  const ghosts: WallProfile[] = GUESTS.map(({ style, seed }, index) => ({
+    kind: 'sample',
+    nickname: `Sample guest ${index + 1}`,
     skin: skinToCanvas(guestSkin(style, seed, mask)),
   }));
-  let drifters = initialDrifters(GUESTS.length);
-  let disposed = false;
-  let playerIndex = -1;
-
   const savedSkin = ctx.progress.skin;
-  if (savedSkin !== null) {
-    const add = (skin: HTMLCanvasElement | null): void => {
-      if (disposed) return;
-      playerIndex = ghosts.length;
-      ghosts.push({ skin });
-      drifters = [...drifters, ...initialDrifters(1)];
-      you.hidden = false;
-      el.dataset.ghosts = String(ghosts.length);
-    };
-    skinToCanvas(savedSkin).then(add, () => add(null));
+  if (savedSkin) {
+    const own: WallProfile = { kind: 'self', skin: null };
+    ghosts.push(own);
+    void skinToCanvas(savedSkin).then((skin) => { own.skin = skin; }, () => {});
   }
   el.dataset.ghosts = String(ghosts.length);
 
+  const controller = new AbortController();
+  let disposed = false;
+  const cell = { w: WALL_BOUNDS.w / WALL_COLUMNS, h: WALL_BOUNDS.h / Math.ceil(ghosts.length / WALL_COLUMNS) };
+  const lane = { w: cell.w - CELL_INSET * 2, h: cell.h - CELL_INSET * 2 };
+  const hitButtons = ghosts.map((ghost, index) => {
+    const hit = actionButton(ghost.kind === 'self' ? 'You' : ghost.nickname);
+    hit.className = 'wall-ghost-hit';
+    hit.classList.toggle('wall-ghost-self', ghost.kind === 'self');
+    hit.setAttribute('aria-haspopup', 'dialog');
+    const x = (index % WALL_COLUMNS) * cell.w;
+    const y = WALL_TOP + Math.floor(index / WALL_COLUMNS) * cell.h;
+    hit.style.left = `${x / STAGE_W * 100}%`;
+    hit.style.top = `${y / STAGE_H * 100}%`;
+    hit.style.width = `${cell.w / STAGE_W * 100}%`;
+    hit.style.height = `${cell.h / STAGE_H * 100}%`;
+    hit.addEventListener('click', () => {
+      ctx.audio.play('sfx-click');
+      profile.open(ghosts[index]!);
+    });
+    const badge = document.createElement('span');
+    badge.textContent = hit.textContent;
+    hit.replaceChildren(badge);
+    stage.insertBefore(hit, title);
+    return { badge, x: x + CELL_INSET, y: y + CELL_INSET };
+  });
+
+  async function loadCommunity() {
+    status.textContent = 'Looking for community ghosts…';
+    try {
+      const { ghosts: community } = await sampleGhosts(await publicGuestId(), controller.signal);
+      const skins = await Promise.allSettled(community.map((ghost) => skinToCanvas(ghost.skin)));
+      if (disposed) return;
+      let loaded = 0;
+      for (const [index, ghost] of community.entries()) {
+        const image = skins[index];
+        const item = hitButtons[index];
+        if (!item || image?.status !== 'fulfilled') continue;
+        ghosts[index] = { kind: 'community', skin: image.value, playerId: ghost.playerId, nickname: ghost.nickname, completed: ghost.completed };
+        item.badge.textContent = ghost.nickname;
+        loaded++;
+      }
+      status.textContent = loaded < GUESTS.length ? `${loaded}/9 community ghosts · other spots are sample guests` : '';
+    } catch {
+      if (!disposed) status.textContent = 'Community ghosts unavailable · showing sample guests';
+    }
+  }
+  void loadCommunity();
+  void syncGhostCompletion(ctx.progress).catch(() => {});
+
   const g = canvas.getContext('2d');
+  let drifters = ghosts.map(() => initialDrifters(1, Math.random, lane)[0]!);
   let raf = 0;
   let last: number | null = null;
+  let motionTime = 0;
   const frame = (t: number): void => {
-    const dt = last === null ? 0 : Math.min(t - last, 100);
+    const dt = last === null || profile.el.open ? 0 : Math.min(t - last, 100);
     last = t;
-    drifters = stepDrifters(drifters, dt, BOUNDS);
+    motionTime += dt;
+    if (dt > 0) drifters = stepDrifters(drifters, dt, lane);
     if (g) {
       g.clearRect(0, 0, STAGE_W, STAGE_H);
-      drifters.forEach((d, i) => {
-        const ghost = ghosts[i];
-        if (!ghost) return;
-        drawGhost(g, parts, ghost.skin, 'neutral', Math.round(d.x), Math.round(d.y + bobOffset(d, t)), scale);
+      drifters.forEach((d, index) => {
+        const { x, y } = hitButtons[index]!;
+        drawGhost(g, parts, ghosts[index]!.skin, 'neutral', Math.round(x + d.x), Math.round(y + d.y + bobOffset(d, motionTime)), scale);
       });
-    }
-    const p = drifters[playerIndex];
-    if (p) {
-      you.style.left = `${((p.x + p.size / 2) / STAGE_W) * 100}%`;
-      you.style.top = `${((p.y + bobOffset(p, t)) / STAGE_H) * 100}%`;
     }
     raf = requestAnimationFrame(frame);
   };
@@ -127,6 +168,8 @@ export function createWallScreen(ctx: ScreenContext): ScreenInstance {
     el,
     dispose(): void {
       disposed = true;
+      controller.abort();
+      profile.dispose();
       cancelAnimationFrame(raf);
     },
   };

@@ -2,6 +2,7 @@
 import { servedCount, unlockedNights } from '../game/progress';
 import { drawGhost, skinToCanvas } from '../render/ghost';
 import { drawPaper } from '../render/sheet';
+import { targetSvg } from '../sheet/target-assets';
 import { parseTargetSvg, unfoldTarget } from '../sheet/targets';
 import { NIGHTS, type NightDef, type NightId } from '../stages';
 import {
@@ -33,7 +34,7 @@ function drawThumbnail(canvas: HTMLCanvasElement, night: NightDef, grain: HTMLIm
   const g = canvas.getContext('2d');
   if (!g || typeof Path2D === 'undefined') return;
   const order = night.orders[0];
-  const parsed = parseTargetSvg(order.target);
+  const parsed = parseTargetSvg(targetSvg(order.id));
   if (!parsed.ok) return;
   const design = unfoldTarget(order, parsed.value);
   const scale = Math.min(THUMB_W / order.sheet.w, THUMB_H / order.sheet.h);
@@ -114,7 +115,12 @@ export function createMapScreen(ctx: ScreenContext): ScreenInstance {
     ctx.audio.play('sfx-click');
     ctx.send({ type: 'open-wall' });
   });
-  stage.append(wall);
+  const leaderboard = makeButton('LEADERBOARD', 'leaderboard-nav');
+  leaderboard.addEventListener('click', () => {
+    ctx.audio.play('sfx-click');
+    ctx.send({ type: 'open-leaderboard' });
+  });
+  stage.append(wall, leaderboard);
 
   return {
     el,
