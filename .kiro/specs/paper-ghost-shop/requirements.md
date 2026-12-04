@@ -21,7 +21,7 @@ Players never fold paper themselves. Each sheet arrives already folded. The firs
 - A jumpscare is a ghost scaled up to fill the screen with the scare Face. The game has no separate jumpscare image.
 - The spec author draws the Customer skins as 64 × 64 pixel grids, in the same format a player paints. The Game generates Guest_Ghost skins in code at run time.
 - The paper sheet is drawn in code: a flat color per Order, tinted over the `paper.webp` grain texture.
-- A failed order (timeout or a score below 70%) is replayed. The night does not move on until the order passes.
+- A failed order (timeout or a score below the night's Pass_Score) is replayed. The night does not move on until the order passes.
 - The ghost wall shows the player's ghost and Guest_Ghosts that ship with the app. A shared online gallery is out of scope.
 - Night 3 uses a square sheet, so the Core_Library's fall-out rule (which tests contact with the sheet's bounding rectangle) works without changes.
 
@@ -49,7 +49,7 @@ Title ──▶ Draw yourself ──▶ Summon jumpscare ──▶ Night map
          ┌──────────────────────────────────────────┘
          ▼
    [Fold intro] ──▶ Order ──┬──▶ Order served ──▶ next order or Night cleared ──▶ Night map
-         ▲                  ├──▶ Not quite (score < 70%) ──▶ retry same order ──┐
+         ▲                  ├──▶ Not quite (below pass)  ──▶ retry same order ──┐
          │                  └──▶ Timeout jumpscare ──▶ retry same order ────────┤
          └──────────────────────────────────────────────────────────────────────┘
 
@@ -184,7 +184,7 @@ A flat sheet folds itself step by step on the canvas. The guide's bubble names t
 ╰──────────────────────────────────────────────╯
 ```
 
-Below 70%, the banner reads "NOT QUITE", the ghost looks angry, and the button reads RETRY.
+Below the Pass_Score, the banner reads "NOT QUITE", the ghost looks angry, and the button reads RETRY.
 
 ### 8. Timeout jumpscare
 
@@ -221,7 +221,7 @@ Ghosts drift around the whole screen, bobbing up and down. They are not pinned t
 
 | Night | Tradition | Sheet | Fold | Orders |
 | --- | --- | --- | --- | --- |
-| 1 | Día de Muertos papel picado | Tissue rectangle, top strip left uncut for the string | In half | 3 (calavera, marigold, cross) |
+| 1 | Día de Muertos papel picado | Tissue rectangle, top strip left uncut for the string | In half | 3 (calavera, cross, marigold) |
 | 2 | Halloween | Paper square | Orders 1 and 2 in half, order 3 in 8 wedges | 3 (bat window, jack-o'-lantern face, spider web) |
 | 3 | Hex signs and witch marks | Paper square | Order 1 in 4 wedges, orders 2 and 3 in 8 wedges | 3 (four-petal rosette, 8-point star, double rosette) |
 
@@ -230,15 +230,16 @@ Every Target_Pattern is a set of holes and edge notches in a sheet that stays in
 Tradition notes shown in the Fold intro:
 
 - Night 1: Families hang papel picado for Día de Muertos. Artisans cut it through stacks of tissue with chisels. Folding is the way people make it at home.
+- Night 2: Halloween paper cuts, like bats and jack-o'-lanterns, are often made by folding paper and cutting through every layer at once.
 - Night 3: Pennsylvania Dutch hex signs are a folk tradition of round barn designs. Many people describe them as protection from bad luck, and historians still disagree on whether they were protective or decorative.
 
 Default candle time per order, in seconds. These live in the Stage_Data and are tuned by playtesting.
 
 | Night | Order 1 | Order 2 | Order 3 |
 | --- | --- | --- | --- |
-| 1 | 120 | 100 | 90 |
-| 2 | 100 | 90 | 80 |
-| 3 | 90 | 80 | 70 |
+| 1 | 180 | 150 | 135 |
+| 2 | 135 | 125 | 115 |
+| 3 | 115 | 105 | 95 |
 
 ## Ghost rendering
 
@@ -287,7 +288,7 @@ Faces by situation:
 - **Target_Pattern**: The cut region the Customer wants. It is authored as an SVG path in Folded_Sheet coordinates and unfolded by the Core_Library.
 - **Player_Cut**: Everything removed from the unfolded sheet by the player's strokes, including pieces that fell out.
 - **Match_Score**: The area of the intersection of Player_Cut and the unfolded Target_Pattern divided by the area of their union, as a percentage.
-- **Pass_Score**: 70%.
+- **Pass_Score**: 45% on Night 1, 50% on Night 2, and 55% on Night 3.
 - **Candle_Column**: The column of 5 candles on the right side of the Order screen that shows the remaining time.
 - **Stage_Data**: The data file that lists Nights, Orders, sheets, Fold_Types, Target_Pattern files, Customers, candle times, and dialogue.
 - **Asset_Manifest**: The list of asset files the Game loads, with the fallback for each.
@@ -356,7 +357,7 @@ Faces by situation:
 
 1. THE Order screen SHALL show the Order_Card at the top, the Tool_Rail on the left, the Folded_Sheet in the center, the Serve button below the Folded_Sheet, and the Candle_Column on the right at full screen height.
 2. THE Order_Card SHALL show the Customer, the Target_Pattern unfolded, and the Night number with the Order number out of 3.
-3. WHEN an Order starts, THE Game SHALL show the Customer's request line in a speech bubble and hide it after 3 seconds.
+3. WHEN an Order starts, THE Game SHALL show the Customer's request line in a speech bubble and hide it after 3 seconds. WHILE a tutorial bubble shows, THE Game SHALL hide the request bubble and start its 3 seconds after the tutorial ends.
 4. THE Order screen SHALL follow the visual style in the Screens section.
 
 ### Requirement 7: Cutting
@@ -579,4 +580,4 @@ The Ghost_Wall shows 8 Guest_Ghosts, 2 of each style. A fixed random seed per gu
 ## Open risks
 
 - **Kiro ghost art.** The Game uses the Kiro ghost as its shape and jumpscare. Kiro is the sponsor, but the rules say the video must not include third-party trademarks without permission. Check Kiro's brand guidelines before submitting.
-- **Match_Score fairness.** A score of 70% may feel too strict or too loose for freehand cutting. Tune the Pass_Score and candle times by playtesting each Target_Pattern.
+- **Match_Score fairness.** The per-night Pass_Score may feel too strict or too loose for freehand cutting. Tune the Pass_Score and candle times by playtesting each Target_Pattern.

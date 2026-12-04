@@ -1,3 +1,6 @@
+import { orderDifficulty } from '../stages';
+/** The tutorial runs on Order 1-1, so it quotes that Order's pass mark. */
+const TUTORIAL_PASS_PERCENT = Math.round(orderDifficulty('1-1').passScore * 100);
 export type ElementKey =
   | 'orderCard'
   | 'foldedSheet'
@@ -21,5 +24,5 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   { target: 'gouge', text: 'Draw a loop to punch a hole. The middle falls out.' },
   { target: 'peek', text: 'Hold this to peek at the unfolded paper.' },
   { target: 'candles', text: 'When the last candle dies, so do your chances.' },
-  { target: 'serve', text: 'Hand it over when it looks right. Seventy percent will do.' },
+  { target: 'serve', text: `Hand it over when it looks right. ${TUTORIAL_PASS_PERCENT}% will do.` },
 ];

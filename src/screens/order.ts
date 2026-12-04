@@ -336,6 +336,7 @@ export function createOrderScreen(
   let lastT = -1;
   let raf = 0;
   let outSent = false;
+  let requestShown = false;
 
   let activePointer: number | null = null;
   let samples: Pt[] = [];
@@ -420,6 +421,16 @@ export function createOrderScreen(
     if (step) guideBubble.setAttribute('aria-label', `${step.text} Continue tutorial.`);
     notice.hidden = flash === null;
     notice.textContent = flash ?? '';
+    // One bubble at a time: the request waits for the tutorial, then shows for REQUEST_BUBBLE_MS.
+    if (step) {
+      requestBubble.hidden = true;
+    } else if (!requestShown) {
+      requestShown = true;
+      requestBubble.hidden = false;
+      later(() => {
+        requestBubble.hidden = true;
+      }, REQUEST_BUBBLE_MS);
+    }
     serveBtn.disabled = finished || tutorial !== null || pauseDialog.open;
     pauseButton.disabled = finished;
     for (const [key, node] of Object.entries(highlightTargets)) {
@@ -465,9 +476,7 @@ export function createOrderScreen(
   guideBubble.addEventListener('click', () => {
     if (tutorial !== null && flash === null && !finished && !pauseDialog.open) ctx.send({ type: 'tutorial-next' });
   });
-  later(() => {
-    requestBubble.hidden = true;
-  }, REQUEST_BUBBLE_MS);
+
 
   // ---- tools
   const selectTool = (t: Tool): void => {

@@ -10,6 +10,7 @@ import { TUTORIAL_STEPS } from '../src/game/tutorial';
 import {
   CLOSE_LOOP_TEXT,
   DEFAULT_PRESSURE,
+  REQUEST_BUBBLE_MS,
   SHEET_CANVAS,
   SHEET_PAD,
   boundsOf,
@@ -124,6 +125,27 @@ describe('order screen', () => {
     vi.advanceTimersByTime(2);
     expect(bubble.hidden).toBe(true);
     s.dispose();
+  });
+
+  it('holds the request bubble until the tutorial ends, then shows it for 3 s', () => {
+    const s = createOrderScreen(makeCtx(), '1-1', 0);
+    const request = s.el.querySelector<HTMLElement>('.request-bubble')!;
+    const guide = s.el.querySelector<HTMLElement>('button.guide-bubble')!;
+    expect(guide.hidden).toBe(false);
+    expect(request.hidden).toBe(true);
+    vi.advanceTimersByTime(10_000);
+    expect(request.hidden).toBe(true);
+    s.setTutorialStep(null);
+    expect(guide.hidden).toBe(true);
+    expect(request.hidden).toBe(false);
+    vi.advanceTimersByTime(REQUEST_BUBBLE_MS + 1);
+    expect(request.hidden).toBe(true);
+    s.dispose();
+  });
+
+  it('quotes the real Night 1 pass mark in the tutorial', () => {
+    const percent = Math.round(orderDifficulty('1-1').passScore * 100);
+    expect(TUTORIAL_STEPS.at(-1)!.text).toContain(`${percent}%`);
   });
 
   it('shows tutorial text, highlights the target, and sends tutorial-next on tap', () => {

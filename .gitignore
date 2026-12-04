@@ -3,3 +3,5 @@ dist
 .DS_Store
 .fallow
 .leaderboard-local/
+.vercel
+.env*

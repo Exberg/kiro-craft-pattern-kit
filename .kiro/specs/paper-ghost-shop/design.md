@@ -236,7 +236,7 @@ Transitions:
 | map | pick-night (unlocked) | fold-intro if the Order's kind is unseen, else order |
 | fold-intro | intro-done | order. The kind is added to `seenFolds`. |
 | order | tutorial-next | the next step, or `tutorialStep: null` after the last step |
-| order | serve | result. `passed` is `score >= 0.7`. A pass adds the Order to `served`. |
+| order | serve | result. `passed` is `score >= orderDifficulty(order).passScore` (0.45, 0.5, or 0.55 by Night). A pass adds the Order to `served`. |
 | order | candles-out | timeout |
 | result (passed) | next | the next Order (through fold-intro if its kind is unseen), or night-cleared after Order 3 |
 | result (failed), timeout | retry | order, same Order, `tutorialStep: null` |
@@ -356,7 +356,7 @@ Other controls:
 
 - **Peek** listens to `pointerdown` and `pointerup`/`pointerleave` on its button and switches the canvas between `folded()` and `design()` (Requirement 7.6).
 - **Serve** sends `serve` with `session.score()`.
-- **Request bubble:** the Customer's request line shows for 3 s at the start (Requirement 6.3).
+- **Request bubble:** the Customer's request line shows for 3 s at the start (Requirement 6.3). During the tutorial it stays hidden and its 3 s start after the last tutorial step, so only one bubble shows at a time.
 - **Tutorial:** while `tutorialStep` is set, the Guide bubble shows the step text, the step's target element gets the `is-highlighted` class, and a tap on the bubble sends `tutorial-next`.
 
 ### Sheet drawing (`src/render/sheet.ts`)
@@ -453,15 +453,17 @@ Values:
 
 | Order | Sheet (mm) | Kind | Candle (s) |
 | --- | --- | --- | --- |
-| 1-1 calavera | 240 × 180 | half | 120 |
-| 1-2 marigold | 240 × 180 | half | 100 |
-| 1-3 cross | 240 × 180 | half | 90 |
-| 2-1 bat window | 200 × 200 | half | 100 |
-| 2-2 jack-o'-lantern | 200 × 200 | half | 90 |
-| 2-3 spider web | 200 × 200 | eighth | 80 |
-| 3-1 four-petal rosette | 200 × 200 | quarter | 90 |
-| 3-2 8-point star | 200 × 200 | eighth | 80 |
-| 3-3 double rosette | 200 × 200 | eighth | 70 |
+| 1-1 calavera | 240 × 180 | half | 180 |
+| 1-3 cross | 240 × 180 | half | 150 |
+| 1-2 marigold | 240 × 180 | half | 135 |
+| 2-1 bat window | 200 × 200 | half | 135 |
+| 2-2 jack-o'-lantern face | 200 × 200 | half | 125 |
+| 2-3 spider web | 200 × 200 | eighth | 115 |
+| 3-1 four-petal rosette | 200 × 200 | quarter | 115 |
+| 3-2 8-point star | 200 × 200 | eighth | 105 |
+| 3-3 double rosette | 200 × 200 | eighth | 95 |
+
+Rows are in play order. Night 1 plays `1-3` second and `1-2` third; the ids stay as they are so saved progress and leaderboard entries still match.
 
 Night 1 sets `stringStripMm: 25`. All sheets fit the `paper` preset's 297 × 420 mm limit.
 
@@ -478,7 +480,7 @@ Each step is `{ target: ElementKey; text: string }`, in the order Requirement 12
 | 5 | Gouge | "Draw a loop to punch a hole. The middle falls out." |
 | 6 | Peek | "Hold this to peek at the unfolded paper." |
 | 7 | Candles | "When the last candle dies, so do your chances." |
-| 8 | Serve | "Hand it over when it looks right. Seventy percent will do." |
+| 8 | Serve | "Hand it over when it looks right. 45% will do." The number comes from Order 1-1's Pass_Score. |
 
 ## Correctness Properties
 
@@ -598,6 +600,6 @@ For any sequence of events from the title screen, `reduce` never throws, and a N
 - Whether multiply hides the highlights, which decides whether highlights are redrawn on top.
 - 9-slice borders at several sizes.
 - Jumpscare timing.
-- Whether a 70% Pass_Score and the candle times feel fair. Each target gets played at least once.
+- Whether the per-night Pass_Scores and the candle times feel fair. Each target gets played at least once.
 
 **Not tested automatically:** screen modules and canvas drawing. They are thin, and the pure modules they call carry the logic.

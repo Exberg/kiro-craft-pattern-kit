@@ -222,7 +222,7 @@ Each pure module is tested before any screen uses it. All code is TypeScript. Te
     - Order served and Not quite with the unfolded cut, the Customer's happy or angry face, the Match_Score, and NEXT or RETRY.
     - The "THE CANDLES DIED" banner with RETRY after the Timeout jumpscare.
     - Night cleared with the ribbon and the three Customers drifting upward.
-    - Verify: a serve at 70% or more shows ORDER SERVED, below 70% shows NOT QUITE, and RETRY starts the same Order with full candles
+    - Verify: a serve at or above the night's Pass_Score shows ORDER SERVED, below it shows NOT QUITE, and RETRY starts the same Order with full candles
     - _Requirements: 9.3, 9.4, 9.5, 9.6, 10.2, 10.3, 11.1, 11.2_
 
 - [x] 12. Wire up and playtest
@@ -232,7 +232,7 @@ Each pure module is tested before any screen uses it. All code is TypeScript. Te
     - Verify: reloading the page mid-game keeps the Player_Ghost, served Orders, and unlocked Nights
     - _Requirements: 1.2, 1.3, 16.1, 16.2, 16.3_
   - [x] 12.2 Playtest every Order
-    - Play all 9 Orders. Check each target looks like its name, the 70% Pass_Score and candle times feel fair, faces line up at the anchor, and whether multiply hides the highlights. Tune `stages.ts` and `FACE_ANCHOR`, and redraw highlights on top if needed.
+    - Play all 9 Orders. Check each target looks like its name, the per-night Pass_Scores and candle times feel fair, faces line up at the anchor, and whether multiply hides the highlights. Tune `stages.ts` and `FACE_ANCHOR`, and redraw highlights on top if needed.
     - Verify: `pnpm --filter paper-ghost-shop build` succeeds, `pnpm -r test -- --run` passes, and every Order can be passed by hand in the time given
     - _Requirements: 6.4, 9.3, 18.1_
 
