@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a0f3d"/>
+      <stop offset="1" stop-color="#6b1f4f"/>
+    </linearGradient>
+    <g id="marigold">
+      <g fill="#ff9d00">
+        <ellipse cx="0" cy="-14" rx="6" ry="12"/>
+        <ellipse cx="0" cy="-14" rx="6" ry="12" transform="rotate(45)"/>
+        <ellipse cx="0" cy="-14" rx="6" ry="12" transform="rotate(90)"/>
+        <ellipse cx="0" cy="-14" rx="6" ry="12" transform="rotate(135)"/>
+        <ellipse cx="0" cy="-14" rx="6" ry="12" transform="rotate(180)"/>
+        <ellipse cx="0" cy="-14" rx="6" ry="12" transform="rotate(225)"/>
+        <ellipse cx="0" cy="-14" rx="6" ry="12" transform="rotate(270)"/>
+        <ellipse cx="0" cy="-14" rx="6" ry="12" transform="rotate(315)"/>
+      </g>
+      <circle r="7" fill="#ffd400"/>
+    </g>
+    <g id="flag">
+      <path d="M-22 0 H22 V56 L15 50 L8 56 L0 50 L-8 56 L-15 50 L-22 56 Z"/>
+    </g>
+  </defs>
+  <rect width="800" height="600" fill="url(#sky)"/>
+  <path d="M-10 70 Q400 120 810 70" fill="none" stroke="#f3d9a4" stroke-width="3"/>
+  <g transform="translate(0 0)">
+    <use href="#flag" x="80" y="84" fill="#e6007e"/>
+    <use href="#flag" x="200" y="98" fill="#ff7a00"/>
+    <use href="#flag" x="320" y="106" fill="#ffd400"/>
+    <use href="#flag" x="440" y="106" fill="#00b5b8"/>
+    <use href="#flag" x="560" y="98" fill="#7b2fbf"/>
+    <use href="#flag" x="680" y="84" fill="#2fa84f"/>
+  </g>
+  <rect y="520" width="800" height="80" fill="#1d0a2a"/>
+  <g>
+    <use href="#marigold" x="50" y="545"/><use href="#marigold" x="130" y="565"/>
+    <use href="#marigold" x="220" y="545"/><use href="#marigold" x="310" y="568"/>
+    <use href="#marigold" x="400" y="548"/><use href="#marigold" x="490" y="566"/>
+    <use href="#marigold" x="580" y="545"/><use href="#marigold" x="670" y="567"/>
+    <use href="#marigold" x="750" y="548"/>
+  </g>
+  <path d="M0 520 Q400 490 800 520" fill="none" stroke="#ff9d00" stroke-width="2" stroke-dasharray="6 6"/>
+</svg>
